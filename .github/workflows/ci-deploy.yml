@@ -55,6 +55,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: 📦 Install Tailwind CSS
+        run: npm install -g @tailwindcss/cli
+
       - name: 🚧 Build
         run: trunk build --release
 
