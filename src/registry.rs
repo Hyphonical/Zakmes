@@ -56,12 +56,19 @@ impl ToolMeta {
 }
 
 pub fn all_tools() -> Vec<&'static ToolMeta> {
-	vec![
-		// Text
-		&crate::tools::diff_viewer::META,
-		// Data
-		&crate::tools::json_viewer::META,
-		// Encoding
-		&crate::tools::base64_codec::META,
-	]
+    vec![
+        // Text
+        &crate::tools::diff_viewer::META,
+        &crate::tools::text_analyzer::META,
+        // Data
+        &crate::tools::json_viewer::META,
+        &crate::tools::uuid_generator::META,
+        &crate::tools::hash_generator::META,
+        // Encoding
+        &crate::tools::base64_codec::META,
+        &crate::tools::url_encoder::META,
+        // Web
+        &crate::tools::color_converter::META,
+        &crate::tools::lorem_generator::META,
+    ]
 }

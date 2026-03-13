@@ -3,9 +3,16 @@ use leptos_router::components::*;
 use leptos_router::path;
 
 use crate::registry::*;
+
 use crate::tools::base64_codec::Base64Codec;
+use crate::tools::color_converter::ColorConverter;
 use crate::tools::diff_viewer::DiffViewer;
+use crate::tools::hash_generator::HashGenerator;
 use crate::tools::json_viewer::JsonViewer;
+use crate::tools::lorem_generator::LoremGenerator;
+use crate::tools::text_analyzer::TextAnalyzer;
+use crate::tools::url_encoder::UrlEncoder;
+use crate::tools::uuid_generator::UuidGenerator;
 
 #[component]
 pub fn App() -> impl IntoView {
@@ -15,9 +22,19 @@ pub fn App() -> impl IntoView {
 			<main>
 				<Routes fallback=|| view! { <NotFound /> }>
 					<Route path=path!("/") view=HomePage />
-					<Route path=path!("/data/json") view=JsonViewer />
-					<Route path=path!("/encoding/base64") view=Base64Codec />
+					// Text
 					<Route path=path!("/text/diff") view=DiffViewer />
+					<Route path=path!("/text/analyzer") view=TextAnalyzer />
+					// Data
+					<Route path=path!("/data/json") view=JsonViewer />
+					<Route path=path!("/data/uuid") view=UuidGenerator />
+					<Route path=path!("/data/hash") view=HashGenerator />
+					// Encoding
+					<Route path=path!("/encoding/base64") view=Base64Codec />
+					<Route path=path!("/encoding/url") view=UrlEncoder />
+					// Web
+					<Route path=path!("/web/color") view=ColorConverter />
+					<Route path=path!("/web/lorem") view=LoremGenerator />
 				</Routes>
 			</main>
 		</Router>
