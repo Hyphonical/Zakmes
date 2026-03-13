@@ -11,7 +11,7 @@ port = 8080
 
 [[hooks]]
 stage = "pre_build"
-command = "C:\\Program Files\\NodeJs\\npx.cmd"
+command = "npx"
 command_arguments = [
     "@tailwindcss/cli",
     "-i", "input.css",
