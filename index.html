@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zakmes — Free Developer Toolkit</title>
+    <meta name="description" content="Free developer tools that run entirely in your browser. No signups, no ads, no tracking." />
+
+    <!-- Fonts — GitHub's system stack + JetBrains Mono for code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+    <!-- Compiled Tailwind CSS (built by the pre_build hook) -->
+    <link data-trunk rel="css" href="style/output.css" />
+
+    <!-- Tell Trunk to compile our Rust to WASM -->
+    <link data-trunk rel="rust" data-wasm-opt="z" />
+
+    <!-- Copy the public/ folder to dist/ -->
+    <link data-trunk rel="copy-dir" href="public" />
+</head>
+<body>
+    <noscript>Zakmes requires JavaScript and WebAssembly to run.</noscript>
+</body>
+</html>

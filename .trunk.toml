@@ -1,0 +1,20 @@
+[build]
+dist = "dist"
+filehash = true
+
+[watch]
+watch = ["src", "input.css", "index.html", "public"]
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 8080
+
+[[hooks]]
+stage = "pre_build"
+command = "C:\\Program Files\\NodeJs\\npx.cmd"
+command_arguments = [
+    "@tailwindcss/cli",
+    "-i", "input.css",
+    "-o", "style/output.css",
+    "--minify"
+]
