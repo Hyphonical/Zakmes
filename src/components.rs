@@ -1,8 +1,9 @@
 use crate::registry::ToolMeta;
+use leptos::ev::{DragEvent, Event};
 use leptos::prelude::*;
 use leptos_icons::Icon;
+use wasm_bindgen::JsCast;
 
-/// Page wrapper. GitHub-style breadcrumb + tool heading with icon.
 #[component]
 pub fn ToolLayout(meta: &'static ToolMeta, children: Children) -> impl IntoView {
 	let category_path = format!("/{}", meta.category.slug());
@@ -36,7 +37,6 @@ pub fn ToolLayout(meta: &'static ToolMeta, children: Children) -> impl IntoView 
 	}
 }
 
-/// Textarea input panel with header bar and clear button.
 #[component]
 pub fn InputPanel(
 	label: &'static str,
@@ -68,7 +68,6 @@ pub fn InputPanel(
 	}
 }
 
-/// Read-only output panel with header bar and optional action buttons.
 #[component]
 pub fn OutputPanel(
 	label: &'static str,
@@ -93,7 +92,6 @@ pub fn OutputPanel(
 	}
 }
 
-/// Copy button with icon. Shows checkmark for 2 seconds after copying.
 #[component]
 pub fn CopyButton(value: Signal<String>) -> impl IntoView {
 	let (copied, set_copied) = signal(false);
@@ -131,7 +129,6 @@ pub fn CopyButton(value: Signal<String>) -> impl IntoView {
 	}
 }
 
-/// Primer-style segmented control for mode switching.
 #[component]
 pub fn SegmentedControl(
 	options: Vec<(&'static str, &'static str)>,
@@ -164,7 +161,6 @@ pub fn SegmentedControl(
 	}
 }
 
-/// A generic list row for outputting values (Hashes, Case conversions, Bases, etc)
 #[component]
 pub fn ValueRow(
 	label: &'static str,
@@ -203,6 +199,125 @@ pub fn ValueRow(
 				}}
 			</span>
 			<CopyButton value=text_to_copy />
+		</div>
+	}
+}
+
+#[component]
+pub fn FileDropZone(
+	on_file: Callback<(String, Vec<u8>)>,
+	#[prop(optional, into)] accept: Option<String>,
+	#[prop(optional, into)] label: Option<String>,
+) -> impl IntoView {
+	let (is_dragging, set_is_dragging) = signal(false);
+	let label_text = label.unwrap_or_else(|| "Click or drag a file here".to_string());
+
+	let process_file = move |file: web_sys::File| {
+		let name = file.name();
+		let promise = file.array_buffer();
+
+		wasm_bindgen_futures::spawn_local(async move {
+			let result = wasm_bindgen_futures::JsFuture::from(promise).await;
+			if let Ok(buffer) = result {
+				let array = js_sys::Uint8Array::new(&buffer);
+				let bytes = array.to_vec();
+				on_file.run((name, bytes));
+			}
+		});
+	};
+
+	let on_change = move |ev: Event| {
+		if let Some(target) = ev.target() {
+			if let Some(input) = target.dyn_ref::<web_sys::HtmlInputElement>() {
+				if let Some(files) = input.files() {
+					if let Some(file) = files.get(0) {
+						process_file(file);
+					}
+				}
+			}
+		}
+	};
+
+	let on_drop = move |ev: DragEvent| {
+		ev.prevent_default();
+		set_is_dragging.set(false);
+		if let Some(dt) = ev.data_transfer() {
+			if let Some(files) = dt.files() {
+				if let Some(file) = files.get(0) {
+					process_file(file);
+				}
+			}
+		}
+	};
+
+	view! {
+		<label
+			class="dropzone"
+			data-dragging=move || is_dragging.get().to_string()
+			on:dragover=move |ev: DragEvent| { ev.prevent_default(); set_is_dragging.set(true); }
+			on:dragleave=move |_| set_is_dragging.set(false)
+			on:drop=on_drop
+		>
+			// Changed icon to something that definitely exists
+			<Icon icon=icondata::OcUploadSm />
+			<span class="text-sm font-medium" style="color: var(--fg-default);">{label_text}</span>
+			<input
+				type="file"
+				class="hidden"
+				accept=accept.unwrap_or_default()
+				on:change=on_change
+			/>
+		</label>
+	}
+}
+
+#[component]
+pub fn Checkbox(
+	label: &'static str,
+	checked: ReadSignal<bool>,
+	set_checked: WriteSignal<bool>,
+) -> impl IntoView {
+	view! {
+		<label class="flex items-center gap-2 cursor-pointer">
+			<input
+				type="checkbox"
+				class="checkbox-primer"
+				prop:checked=move || checked.get()
+				on:change=move |ev| set_checked.set(event_target_checked(&ev))
+			/>
+			<span class="text-sm" style="color: var(--fg-default);">{label}</span>
+		</label>
+	}
+}
+
+#[component]
+pub fn Slider(
+	label: &'static str,
+	min: usize,
+	max: usize,
+	value: ReadSignal<usize>,
+	set_value: WriteSignal<usize>,
+) -> impl IntoView {
+	view! {
+		<div class="flex flex-col gap-2">
+			<div class="flex justify-between items-center">
+				<label class="text-sm font-medium" style="color: var(--fg-muted);">{label}</label>
+				<span class="text-sm font-mono" style="color: var(--fg-default);">
+					{move || value.get().to_string()}
+				</span>
+			</div>
+			<input
+				type="range"
+				class="slider-primer"
+				min=min.to_string()
+				max=max.to_string()
+				prop:value=move || value.get().to_string()
+				on:input=move |ev| {
+					if let Ok(v) = event_target_value(&ev).parse::<usize>() {
+						set_value.set(v);
+					}
+				}
+			/>
 		</div>
 	}
 }

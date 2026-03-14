@@ -4,6 +4,7 @@ pub enum Category {
 	Data,
 	Encoding,
 	Web,
+	Media,
 }
 
 impl Category {
@@ -13,6 +14,7 @@ impl Category {
 			Category::Data => "data",
 			Category::Encoding => "encoding",
 			Category::Web => "web",
+			Category::Media => "media",
 		}
 	}
 
@@ -22,6 +24,7 @@ impl Category {
 			Category::Data => "Data",
 			Category::Encoding => "Encoding",
 			Category::Web => "Web",
+			Category::Media => "Media",
 		}
 	}
 
@@ -31,6 +34,7 @@ impl Category {
 			Category::Data,
 			Category::Encoding,
 			Category::Web,
+			Category::Media,
 		]
 	}
 
@@ -40,6 +44,7 @@ impl Category {
 			"data" => Some(Category::Data),
 			"encoding" => Some(Category::Encoding),
 			"web" => Some(Category::Web),
+			"media" => Some(Category::Media),
 			_ => None,
 		}
 	}
@@ -77,7 +82,10 @@ pub fn all_tools() -> Vec<&'static ToolMeta> {
 		&crate::tools::encoding::url_encoder::META,
 		&crate::tools::encoding::jwt_decoder::META,
 		&crate::tools::encoding::number_base_converter::META,
+		&crate::tools::encoding::password_generator::META,
 		// Web
 		&crate::tools::web::color_converter::META,
+		// Media
+		&crate::tools::media::image_converter::META,
 	]
 }

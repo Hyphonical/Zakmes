@@ -33,9 +33,13 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/encoding/url") view=crate::tools::encoding::url_encoder::UrlEncoder />
 						<Route path=path!("/encoding/jwt") view=crate::tools::encoding::jwt_decoder::JwtDecoder />
 						<Route path=path!("/encoding/base-converter") view=crate::tools::encoding::number_base_converter::NumberBaseConverter />
+						<Route path=path!("/encoding/password") view=crate::tools::encoding::password_generator::PasswordGenerator />
 
 						// Web
 						<Route path=path!("/web/color") view=crate::tools::web::color_converter::ColorConverter />
+
+						// Media
+						<Route path=path!("/media/image-converter") view=crate::tools::media::image_converter::ImageConverter />
 					</Routes>
 				</main>
 				<Footer />
