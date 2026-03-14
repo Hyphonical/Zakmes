@@ -22,11 +22,14 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/text/case") view=crate::tools::text::case_converter::CaseConverter />
 						<Route path=path!("/text/diff") view=crate::tools::text::diff_viewer::DiffViewer />
 						<Route path=path!("/text/lorem") view=crate::tools::text::lorem_generator::LoremGenerator />
+						<Route path=path!("/text/string-escape") view=crate::tools::text::string_escape::StringEscape />
+						<Route path=path!("/text/regex") view=crate::tools::text::regex_tester::RegexTester />
 
 						// Data
 						<Route path=path!("/data/json") view=crate::tools::data::json_viewer::JsonViewer />
 						<Route path=path!("/data/uuid") view=crate::tools::data::uuid_generator::UuidGenerator />
 						<Route path=path!("/data/hash") view=crate::tools::data::hash_generator::HashGenerator />
+						<Route path=path!("/data/serialization-converter") view=crate::tools::data::serialization_converter::SerializationConverter />
 
 						// Encoding
 						<Route path=path!("/encoding/base64") view=crate::tools::encoding::base64_codec::Base64Codec />
@@ -34,12 +37,21 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/encoding/jwt") view=crate::tools::encoding::jwt_decoder::JwtDecoder />
 						<Route path=path!("/encoding/base-converter") view=crate::tools::encoding::number_base_converter::NumberBaseConverter />
 						<Route path=path!("/encoding/password") view=crate::tools::encoding::password_generator::PasswordGenerator />
+						<Route path=path!("/encoding/qr-generator") view=crate::tools::encoding::qr_generator::QrGenerator />
 
 						// Web
 						<Route path=path!("/web/color") view=crate::tools::web::color_converter::ColorConverter />
+						<Route path=path!("/web/unit-converter") view=crate::tools::web::unit_converter::UnitConverter />
 
 						// Media
 						<Route path=path!("/media/image-converter") view=crate::tools::media::image_converter::ImageConverter />
+
+						// Time
+						<Route path=path!("/time/timestamp") view=crate::tools::time::timestamp_converter::TimestampConverter />
+
+						// DevOps
+						<Route path=path!("/devops/docker-compose") view=crate::tools::devops::docker_compose::DockerCompose />
+						<Route path=path!("/devops/chmod-calculator") view=crate::tools::devops::chmod_calculator::ChmodCalculator />
 					</Routes>
 				</main>
 				<Footer />

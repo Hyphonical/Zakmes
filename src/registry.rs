@@ -5,6 +5,8 @@ pub enum Category {
 	Encoding,
 	Web,
 	Media,
+	Time,
+	DevOps,
 }
 
 impl Category {
@@ -15,6 +17,8 @@ impl Category {
 			Category::Encoding => "encoding",
 			Category::Web => "web",
 			Category::Media => "media",
+			Category::Time => "time",
+			Category::DevOps => "devops",
 		}
 	}
 
@@ -25,6 +29,8 @@ impl Category {
 			Category::Encoding => "Encoding",
 			Category::Web => "Web",
 			Category::Media => "Media",
+			Category::Time => "Time",
+			Category::DevOps => "DevOps",
 		}
 	}
 
@@ -35,6 +41,8 @@ impl Category {
 			Category::Encoding,
 			Category::Web,
 			Category::Media,
+			Category::Time,
+			Category::DevOps,
 		]
 	}
 
@@ -45,6 +53,8 @@ impl Category {
 			"encoding" => Some(Category::Encoding),
 			"web" => Some(Category::Web),
 			"media" => Some(Category::Media),
+			"time" => Some(Category::Time),
+			"devops" => Some(Category::DevOps),
 			_ => None,
 		}
 	}
@@ -73,19 +83,29 @@ pub fn all_tools() -> Vec<&'static ToolMeta> {
 		&crate::tools::text::case_converter::META,
 		&crate::tools::text::diff_viewer::META,
 		&crate::tools::text::lorem_generator::META,
+		&crate::tools::text::string_escape::META,
+		&crate::tools::text::regex_tester::META,
 		// Data
 		&crate::tools::data::json_viewer::META,
 		&crate::tools::data::uuid_generator::META,
 		&crate::tools::data::hash_generator::META,
+		&crate::tools::data::serialization_converter::META,
 		// Encoding
 		&crate::tools::encoding::base64_codec::META,
 		&crate::tools::encoding::url_encoder::META,
 		&crate::tools::encoding::jwt_decoder::META,
 		&crate::tools::encoding::number_base_converter::META,
 		&crate::tools::encoding::password_generator::META,
+		&crate::tools::encoding::qr_generator::META,
 		// Web
 		&crate::tools::web::color_converter::META,
+		&crate::tools::web::unit_converter::META,
 		// Media
 		&crate::tools::media::image_converter::META,
+		// Time
+		&crate::tools::time::timestamp_converter::META,
+		// DevOps
+		&crate::tools::devops::docker_compose::META,
+		&crate::tools::devops::chmod_calculator::META,
 	]
 }

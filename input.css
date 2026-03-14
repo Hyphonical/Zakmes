@@ -327,3 +327,23 @@ textarea:focus-visible {
     border: 2px solid var(--page-bg);
     box-shadow: 0 0 0 1px var(--border-default);
 }
+
+/* ── Select (dropdown) ─────────────────────────────────── */
+
+.select-primer {
+	width: 100%;
+	padding: 0.5rem 0.75rem;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--fg-default);
+	background-color: var(--page-bg);
+	border: 1px solid var(--border-default);
+	border-radius: 6px;
+	appearance: auto;
+}
+
+.select-primer:focus {
+	border-color: var(--accent-fg);
+	outline: none;
+	box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.3);
+}

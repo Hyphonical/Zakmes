@@ -3,6 +3,8 @@ use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
+// ── Metadata ───────────────────────────────────────────
+
 pub static META: ToolMeta = ToolMeta {
 	id: "color",
 	name: "Color Converter",
