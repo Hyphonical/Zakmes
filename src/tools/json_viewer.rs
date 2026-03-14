@@ -1,67 +1,74 @@
-use leptos::prelude::*;
-
 use crate::components::*;
 use crate::registry::*;
+use leptos::prelude::*;
 
-pub const META: ToolMeta = ToolMeta {
+pub static META: ToolMeta = ToolMeta {
 	id: "json",
 	name: "JSON Viewer",
-	description: "Format, validate, minify, and tree-view JSON data",
-	icon: "🔮",
+	description: "Format, validate, and minify JSON",
+	icon: "code",
 	category: Category::Data,
-	keywords: &[
-		"json", "format", "validate", "minify", "pretty", "print", "tree",
-	],
+	keywords: &["json", "format", "pretty", "validate", "minify"],
 };
 
-// ── Pure logic ────────────────────────────────────────────
+// ── Pure logic ────────────────────────────────────────
 
-pub fn format_json(input: &str) -> Result<String, String> {
+fn format_json(input: &str) -> Result<String, String> {
 	let value: serde_json::Value =
 		serde_json::from_str(input).map_err(|e| format!("Invalid JSON: {e}"))?;
-	serde_json::to_string_pretty(&value).map_err(|e| format!("Formatting error: {e}"))
+	serde_json::to_string_pretty(&value).map_err(|e| format!("{e}"))
 }
 
-pub fn minify_json(input: &str) -> Result<String, String> {
+fn minify_json(input: &str) -> Result<String, String> {
 	let value: serde_json::Value =
 		serde_json::from_str(input).map_err(|e| format!("Invalid JSON: {e}"))?;
-	serde_json::to_string(&value).map_err(|e| format!("Minify error: {e}"))
+	serde_json::to_string(&value).map_err(|e| format!("{e}"))
 }
 
-// ── Component ─────────────────────────────────────────────
+fn validate_json(input: &str) -> String {
+	match serde_json::from_str::<serde_json::Value>(input) {
+		Ok(_) => "✓ Valid JSON".to_string(),
+		Err(e) => format!("✗ Invalid: {e}"),
+	}
+}
+
+// ── UI ────────────────────────────────────────────────
 
 #[component]
 pub fn JsonViewer() -> impl IntoView {
 	let (input, set_input) = signal(String::new());
 	let (mode, set_mode) = signal("format".to_string());
 
-	let output = Signal::derive(move || {
+	let output = move || {
 		let text = input.get();
-		if text.trim().is_empty() {
+		if text.is_empty() {
 			return String::new();
 		}
 		match mode.get().as_str() {
-			"minify" => minify_json(&text),
-			_ => format_json(&text),
+			"format" => format_json(&text).unwrap_or_else(|e| e),
+			"minify" => minify_json(&text).unwrap_or_else(|e| e),
+			"validate" => validate_json(&text),
+			_ => String::new(),
 		}
-		.unwrap_or_else(|e| e)
-	});
+	};
 
 	view! {
-		<ToolLayout
-			category=META.category.label()
-			category_slug=META.category.slug()
-			name=META.name
-			description=META.description
-		>
-			<SegCtrl
-				options=vec![("format", "Format"), ("minify", "Minify")]
+		<ToolLayout meta=&META>
+			<SegmentedControl
+				options=vec![("format", "Format"), ("minify", "Minify"), ("validate", "Validate")]
 				value=mode
 				set_value=set_mode
 			/>
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-				<InputPanel label="Input" placeholder="Paste JSON here..." value=input set_value=set_input />
-				<OutputPanel label="Output" value=output />
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+				<InputPanel
+					label="Input"
+					placeholder=r#"{"paste": "json here"}"#
+					value=input
+					set_value=set_input
+				/>
+				<OutputPanel label="Output" value=Signal::derive(output)>
+					<CopyButton value=Signal::derive(output) />
+				</OutputPanel>
 			</div>
 		</ToolLayout>
 	}

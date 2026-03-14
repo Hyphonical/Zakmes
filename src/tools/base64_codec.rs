@@ -1,67 +1,65 @@
-use leptos::prelude::*;
-
 use crate::components::*;
 use crate::registry::*;
+use base64::{Engine, engine::general_purpose::STANDARD};
+use leptos::prelude::*;
 
-pub const META: ToolMeta = ToolMeta {
+// ── 1. Metadata ───────────────────────────────────────
+pub static META: ToolMeta = ToolMeta {
 	id: "base64",
 	name: "Base64 Encode / Decode",
 	description: "Encode and decode Base64 strings",
-	icon: "🔤",
+	icon: "key",
 	category: Category::Encoding,
-	keywords: &["base64", "encode", "decode", "binary", "ascii"],
+	keywords: &["base64", "encode", "decode", "binary"],
 };
 
-// ── Pure logic ────────────────────────────────────────────
-
+// ── 2. Pure logic (no UI, no browser) ─────────────────
 pub fn encode(input: &[u8]) -> String {
-	use base64::{Engine, engine::general_purpose::STANDARD};
 	STANDARD.encode(input)
 }
 
 pub fn decode(input: &str) -> Result<String, String> {
-	use base64::{Engine, engine::general_purpose::STANDARD};
 	STANDARD
 		.decode(input.trim())
 		.map_err(|e| format!("Invalid Base64: {e}"))
-		.and_then(|bytes| {
-			String::from_utf8(bytes).map_err(|e| format!("Decoded bytes are not valid UTF-8: {e}"))
-		})
+		.and_then(|bytes| String::from_utf8(bytes).map_err(|e| format!("Not valid UTF-8: {e}")))
 }
 
-// ── Component ─────────────────────────────────────────────
-
+// ── 3. UI component ──────────────────────────────────
 #[component]
 pub fn Base64Codec() -> impl IntoView {
 	let (input, set_input) = signal(String::new());
 	let (mode, set_mode) = signal("encode".to_string());
 
-	let output = Signal::derive(move || {
+	let output = move || {
 		let text = input.get();
 		if text.is_empty() {
 			return String::new();
 		}
 		match mode.get().as_str() {
+			"encode" => encode(text.as_bytes()),
 			"decode" => decode(&text).unwrap_or_else(|e| e),
-			_ => encode(text.as_bytes()),
+			_ => String::new(),
 		}
-	});
+	};
 
 	view! {
-		<ToolLayout
-			category=META.category.label()
-			category_slug=META.category.slug()
-			name=META.name
-			description=META.description
-		>
-			<SegCtrl
+		<ToolLayout meta=&META>
+			<SegmentedControl
 				options=vec![("encode", "Encode"), ("decode", "Decode")]
 				value=mode
 				set_value=set_mode
 			/>
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-				<InputPanel label="Input" placeholder="Type or paste here..." value=input set_value=set_input />
-				<OutputPanel label="Output" value=output />
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+				<InputPanel
+					label="Input"
+					placeholder="Type or paste here..."
+					value=input
+					set_value=set_input
+				/>
+				<OutputPanel label="Output" value=Signal::derive(output)>
+					<CopyButton value=Signal::derive(output) />
+				</OutputPanel>
 			</div>
 		</ToolLayout>
 	}

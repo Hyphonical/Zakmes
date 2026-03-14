@@ -15,19 +15,15 @@ leptos_router = { version = "0.8" }
 leptos_meta   = { version = "0.8" }
 
 # ── WASM bindings ──────────────────────────────────────
-wasm-bindgen = "0.2"
-js-sys       = "0.3"
-web-sys      = { version = "0.3", features = [
-    "Window", "Document", "Storage", "Location",
+wasm-bindgen         = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys               = "0.3"
+web-sys = { version = "0.3", features = [
+    "Window", "Document", "Storage",
     "HtmlTextAreaElement", "HtmlInputElement",
-    "Url", "UrlSearchParams",
-    "File", "FileList", "FileReader",
-    "Blob", "BlobPropertyBag",
-    "Clipboard", "Navigator",
-    "DragEvent", "DataTransfer",
-    "Event", "InputEvent", "KeyboardEvent",
+    "Navigator", "Clipboard",
     "Element", "HtmlElement",
-    "CssStyleDeclaration",
+    "Event",
 ] }
 
 # ── Serialization ──────────────────────────────────────
@@ -41,68 +37,14 @@ console_error_panic_hook = "0.1"
 log       = "0.4"
 wasm-logger = "0.2"
 
-# ── Utilities ──────────────────────────────────────────
-gloo-timers = { version = "0.3", features = ["futures"] }
-thiserror   = "2"
-
 # ── Tool dependencies (feature-gated) ─────────────────
-
-# Text
-similar       = { version = "2", optional = true }
-pulldown-cmark = { version = "0.12", optional = true }
-
-# Data
-serde_yaml = { version = "0.9", optional = true }
-toml       = { version = "0.8", optional = true }
-csv        = { version = "1", optional = true }
-uuid       = { version = "1", features = ["v4", "v7", "js"], optional = true }
-sha2       = { version = "0.10", optional = true }
-md-5       = { version = "0.10", optional = true }
-blake3     = { version = "1", optional = true }
-
-# Encoding
-base64       = { version = "0.22", optional = true }
-urlencoding  = { version = "2", optional = true }
-jwt-simple   = { version = "0.12", default-features = false, features = ["pure-rust"], optional = true }
-
-# Web
-regex   = { version = "1", optional = true }
-palette = { version = "0.7", optional = true }
-lipsum  = { version = "0.9", optional = true }
-
-# Media
-image  = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"], optional = true }
-qrcode = { version = "0.14", optional = true }
-
-
-# ── Feature flags ──────────────────────────────────────
-[features]
-default = ["all"]
-all     = ["text", "data", "encoding", "web", "media"]
-
-text     = ["dep:similar", "dep:pulldown-cmark"]
-data     = ["dep:serde_yaml", "dep:toml", "dep:csv", "dep:uuid",
-            "dep:sha2", "dep:md-5", "dep:blake3"]
-encoding = ["dep:base64", "dep:urlencoding", "dep:jwt-simple"]
-web      = ["dep:regex", "dep:palette", "dep:lipsum"]
-media    = ["dep:image", "dep:qrcode"]
-
+base64  = "0.22"
+similar = "2"
 
 # ── Release profile (optimized for WASM size) ─────────
 [profile.release]
-opt-level     = 3
+opt-level     = "z"
 lto           = "fat"
 codegen-units = 1
 strip         = "debuginfo"
 panic         = "unwind"
-
-# ── Dev profile (fast iteration) ──────────────────────
-[profile.fast]
-inherits      = "release"
-opt-level     = 3
-debug         = 0
-codegen-units = 32
-incremental   = true
-lto           = "off"
-panic         = "abort"
-strip         = false

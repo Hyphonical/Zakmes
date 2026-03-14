@@ -18,3 +18,13 @@ command_arguments = [
     "-o", "style/output.css",
     "--minify"
 ]
+
+[hooks.windows]
+command = "cmd"
+command_arguments = [
+    "/c", "npx",
+    "@tailwindcss/cli",
+    "-i", "input.css",
+    "-o", "style/output.css",
+    "--minify"
+]

@@ -1,106 +1,93 @@
-use leptos::prelude::*;
-
 use crate::components::*;
 use crate::registry::*;
+use leptos::prelude::*;
 
-pub const META: ToolMeta = ToolMeta {
-    id: "analyzer",
-    name: "Text Analyzer",
-    description: "Count characters, words, lines, and sentences in any text",
-    icon: "📊",
-    category: Category::Text,
-    keywords: &["text", "count", "words", "characters", "lines", "sentences"],
+pub static META: ToolMeta = ToolMeta {
+	id: "text-analyzer",
+	name: "Text Analyzer",
+	description: "Character, word, line, and byte counts",
+	icon: "note",
+	category: Category::Text,
+	keywords: &["text", "count", "words", "characters", "lines", "bytes"],
 };
 
-// ── Pure logic ────────────────────────────────────────────
+// ── Pure logic ────────────────────────────────────────
 
-pub struct TextStats {
-    pub characters: usize,
-    pub characters_no_spaces: usize,
-    pub words: usize,
-    pub lines: usize,
-    pub sentences: usize,
-    pub paragraphs: usize,
-    pub bytes: usize,
+struct TextStats {
+	characters: usize,
+	words: usize,
+	lines: usize,
+	sentences: usize,
+	bytes: usize,
 }
 
-pub fn analyze(input: &str) -> TextStats {
-    let characters = input.chars().count();
-    let characters_no_spaces = input.chars().filter(|c| !c.is_whitespace()).count();
-    let words = input.split_whitespace().count();
-    let lines = if input.is_empty() { 0 } else { input.lines().count() };
-    let sentences = input.chars().filter(|c| matches!(c, '.' | '!' | '?')).count();
-    let paragraphs = if input.is_empty() {
-        0
-    } else {
-        input.split("\n\n").filter(|p| !p.trim().is_empty()).count()
-    };
-    let bytes = input.len();
-
-    TextStats {
-        characters,
-        characters_no_spaces,
-        words,
-        lines,
-        sentences,
-        paragraphs,
-        bytes,
-    }
+fn analyze(input: &str) -> TextStats {
+	TextStats {
+		characters: input.chars().count(),
+		words: input.split_whitespace().count(),
+		lines: if input.is_empty() {
+			0
+		} else {
+			input.lines().count()
+		},
+		sentences: input
+			.chars()
+			.filter(|c| matches!(c, '.' | '!' | '?'))
+			.count(),
+		bytes: input.len(),
+	}
 }
 
-// ── Component ─────────────────────────────────────────────
+// ── UI ────────────────────────────────────────────────
 
 #[component]
 pub fn TextAnalyzer() -> impl IntoView {
-    let (input, set_input) = signal(String::new());
+	let (input, set_input) = signal(String::new());
 
-    let stats = move || analyze(&input.get());
+	let stats = move || analyze(&input.get());
 
+	view! {
+		<ToolLayout meta=&META>
+			<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+				<InputPanel
+					label="Input"
+					placeholder="Type or paste text to analyze..."
+					value=input
+					set_value=set_input
+				/>
+				<div class="panel">
+					<div class="panel-header">
+						<span>"Statistics"</span>
+					</div>
+					<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4">
+						<StatBox label="Characters" value=move || stats().characters />
+						<StatBox label="Words" value=move || stats().words />
+						<StatBox label="Lines" value=move || stats().lines />
+						<StatBox label="Sentences" value=move || stats().sentences />
+						<StatBox label="Bytes" value=move || stats().bytes />
+					</div>
+				</div>
+			</div>
+		</ToolLayout>
+	}
+}
+
+#[component]
+fn StatBox(
+    label: &'static str,
+    value: impl Fn() -> usize + Send + 'static,
+) -> impl IntoView {
     view! {
-        <ToolLayout
-            category=META.category.label()
-            category_slug=META.category.slug()
-            name=META.name
-            description=META.description
-        >
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <InputPanel label="Input" placeholder="Type or paste text here..." value=input set_value=set_input />
-
-                <div class="panel">
-                    <div class="panel-header">
-                        <span>"Statistics"</span>
-                    </div>
-                    <div class="p-4 grid grid-cols-2 gap-4" style="background: var(--page-bg-inset);">
-                        {move || {
-                            let s = stats();
-                            let items = vec![
-                                ("Characters", s.characters),
-                                ("No spaces", s.characters_no_spaces),
-                                ("Words", s.words),
-                                ("Lines", s.lines),
-                                ("Sentences", s.sentences),
-                                ("Paragraphs", s.paragraphs),
-                                ("Bytes", s.bytes),
-                            ];
-                            items
-                                .into_iter()
-                                .map(|(label, value)| {
-                                    view! {
-                                        <div>
-                                            <div class="text-[12px] font-medium" style="color: var(--fg-muted);">
-                                                {label}
-                                            </div>
-                                            <div class="text-[24px] font-semibold tracking-tight" style="color: var(--fg-default);">
-                                                {value.to_string()}
-                                            </div>
-                                        </div>
-                                    }
-                                })
-                                .collect::<Vec<_>>()
-                        }}
-                    </div>
-                </div>
+        <div class="stat-box">
+            <div
+                class="text-2xl font-bold tabular-nums"
+                style="color: var(--fg-default);"
+            >
+                {move || value().to_string()}
             </div>
-        </ToolLayout>
+            <div class="text-xs mt-1" style="color: var(--fg-muted);">
+                {label}
+            </div>
+        </div>
     }
 }

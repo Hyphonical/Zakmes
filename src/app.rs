@@ -1,40 +1,20 @@
+use crate::icons;
+use crate::registry::*;
 use leptos::prelude::*;
 use leptos_router::components::*;
 use leptos_router::path;
-
-use crate::registry::*;
-
-use crate::tools::base64_codec::Base64Codec;
-use crate::tools::color_converter::ColorConverter;
-use crate::tools::diff_viewer::DiffViewer;
-use crate::tools::hash_generator::HashGenerator;
-use crate::tools::json_viewer::JsonViewer;
-use crate::tools::lorem_generator::LoremGenerator;
-use crate::tools::text_analyzer::TextAnalyzer;
-use crate::tools::url_encoder::UrlEncoder;
-use crate::tools::uuid_generator::UuidGenerator;
 
 #[component]
 pub fn App() -> impl IntoView {
 	view! {
 		<Router>
 			<Nav />
-			<main>
+			<main class="max-w-5xl mx-auto px-4 py-8">
 				<Routes fallback=|| view! { <NotFound /> }>
 					<Route path=path!("/") view=HomePage />
-					// Text
-					<Route path=path!("/text/diff") view=DiffViewer />
-					<Route path=path!("/text/analyzer") view=TextAnalyzer />
-					// Data
-					<Route path=path!("/data/json") view=JsonViewer />
-					<Route path=path!("/data/uuid") view=UuidGenerator />
-					<Route path=path!("/data/hash") view=HashGenerator />
-					// Encoding
-					<Route path=path!("/encoding/base64") view=Base64Codec />
-					<Route path=path!("/encoding/url") view=UrlEncoder />
-					// Web
-					<Route path=path!("/web/color") view=ColorConverter />
-					<Route path=path!("/web/lorem") view=LoremGenerator />
+					<Route path=path!("/encoding/base64") view=crate::tools::base64_codec::Base64Codec />
+					<Route path=path!("/data/json") view=crate::tools::json_viewer::JsonViewer />
+					<Route path=path!("/text/text-analyzer") view=crate::tools::text_analyzer::TextAnalyzer />
 				</Routes>
 			</main>
 		</Router>
@@ -43,206 +23,173 @@ pub fn App() -> impl IntoView {
 
 #[component]
 fn Nav() -> impl IntoView {
+	let (theme, set_theme) = signal(get_initial_theme());
+
+	let toggle = move |_| {
+		let next = if theme.get() == "dark" {
+			"light".to_string()
+		} else {
+			"dark".to_string()
+		};
+
+		if let Some(el) = web_sys::window()
+			.and_then(|w| w.document())
+			.and_then(|d| d.document_element())
+		{
+			let _ = el.set_attribute("data-theme", &next);
+		}
+
+		if let Ok(Some(storage)) = web_sys::window()
+			.map(|w| w.local_storage())
+			.unwrap_or(Ok(None))
+		{
+			let _ = storage.set_item("theme", &next);
+		}
+
+		set_theme.set(next);
+	};
+
 	view! {
-		<nav
-			class="sticky top-0 z-50 h-16 flex items-center px-4 lg:px-6"
-			style="background: var(--header-bg); border-bottom: 1px solid var(--header-border);"
+		<header
+			class="flex items-center justify-between px-4 h-16"
+			style="background: var(--page-bg-subtle); border-bottom: 1px solid var(--border-default);"
 		>
-			<div class="flex items-center justify-between w-full max-w-[1280px] mx-auto">
+			<a
+				href="/"
+				class="font-semibold text-base no-underline flex items-center gap-2"
+				style="color: var(--fg-default);"
+			>
+				<span inner_html=icons::svg("tools") />
+				<span>"Zakmes"</span>
+			</a>
+			<div class="flex items-center gap-1">
+				<button class="btn-base btn-invisible" on:click=toggle title="Toggle theme">
+					<span
+						class="inline-flex"
+						inner_html=move || {
+							if theme.get() == "dark" {
+								icons::svg("sun")
+							} else {
+								icons::svg("moon")
+							}
+						}
+					/>
+				</button>
 				<a
-					href="/"
-					class="flex items-center gap-2 no-underline"
-					style="color: var(--fg-default);"
+					href="https://github.com/Hyphonical/Zakmes"
+					target="_blank"
+					rel="noopener"
+					class="btn-base btn-invisible no-underline"
+					title="View on GitHub"
 				>
-					<span class="text-[20px]">"🔪"</span>
-					<span class="font-semibold text-[16px]">"Zakmes"</span>
+					<span inner_html=icons::svg("mark-github") />
 				</a>
-				<div class="flex items-center gap-2">
-					<a
-						href="https://github.com/Hyphonical/Zakmes"
-						target="_blank"
-						class="flex items-center justify-center w-8 h-8 rounded-[6px] no-underline"
-						style="background: var(--btn-bg); border: 1px solid var(--btn-border); color: var(--btn-text);"
-					>
-						<svg class="w-4 h-4 fill-current" viewBox="0 0 16 16">
-							<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-						</svg>
-					</a>
-				</div>
 			</div>
-		</nav>
+		</header>
 	}
+}
+
+fn get_initial_theme() -> String {
+	web_sys::window()
+		.and_then(|w| w.document())
+		.and_then(|d| d.document_element())
+		.and_then(|el| el.get_attribute("data-theme"))
+		.unwrap_or_else(|| "light".to_string())
 }
 
 #[component]
 fn HomePage() -> impl IntoView {
-	let tools = all_tools();
-	let (search, set_search) = signal(String::new());
-	let (active_cat, set_active_cat) = signal(None::<Category>);
+	let (query, set_query) = signal(String::new());
 
-	let filtered_tools = move || {
-		let q = search.get().to_lowercase();
-		let cat = active_cat.get();
+	let filtered = move || {
+		let q = query.get().to_lowercase();
+		let tools = all_tools();
+		if q.is_empty() {
+			return tools;
+		}
 		tools
-			.iter()
-			.copied()
+			.into_iter()
 			.filter(|t| {
-				if let Some(c) = cat {
-					if t.category != c {
-						return false;
-					}
-				}
-				if q.is_empty() {
-					return true;
-				}
 				t.name.to_lowercase().contains(&q)
 					|| t.description.to_lowercase().contains(&q)
-					|| t.keywords.iter().any(|k| k.contains(q.as_str()))
+					|| t.keywords.iter().any(|k| k.contains(&q))
 			})
-			.collect::<Vec<_>>()
+			.collect()
 	};
 
 	view! {
-		<div class="max-w-[1280px] mx-auto px-4 lg:px-6">
-			<div class="text-center pt-16 pb-4">
-				<h1
-					class="text-[32px] font-bold tracking-tight mb-2"
-					style="color: var(--fg-default);"
-				>
-					"Free developer tools."
-				</h1>
-				<p
-					class="text-[16px] max-w-[480px] mx-auto"
-					style="color: var(--fg-muted);"
-				>
-					"No signups, no ads, no tracking. Everything runs locally in your browser via WebAssembly."
+		<div>
+			<div class="mb-8">
+				<h2 class="text-2xl font-bold mb-1">"Developer Toolkit"</h2>
+				<p class="text-base" style="color: var(--fg-muted);">
+					"Free tools that run entirely in your browser. No signups, no tracking, no server."
 				</p>
-				<div
-					class="inline-flex items-center gap-1.5 mt-4 px-3 py-1 rounded-[2em] text-[12px] font-medium"
-					style="background: var(--accent-subtle); color: var(--accent-fg);"
-				>
-					"🤖 Also available as an MCP server for AI assistants"
-				</div>
 			</div>
 
-			<div class="max-w-[544px] mx-auto mt-6 mb-6 relative">
-				<svg
-					class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
-					style="color: var(--fg-subtle);"
-					fill="none"
-					stroke="currentColor"
-					viewBox="0 0 16 16"
-				>
-					<path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z" />
-				</svg>
+			<div class="mb-8">
 				<input
+					class="input-primer"
 					type="text"
-					placeholder="Find a tool..."
-					class="w-full h-10 pl-9 pr-12 text-[14px] rounded-[6px] outline-none"
-					style="background: var(--control-bg); border: 1px solid var(--control-border); color: var(--fg-default);"
-					on:input=move |ev| {
-						set_search.set(event_target_value(&ev));
-					}
+					placeholder="Search tools..."
+					style="max-width: 400px;"
+					prop:value=move || query.get()
+					on:input=move |ev| set_query.set(event_target_value(&ev))
 				/>
 			</div>
 
-			<div class="flex flex-wrap justify-center gap-1.5 mb-8">
-				<button
-					class="h-8 px-3 text-[14px] font-medium rounded-[6px] cursor-pointer"
-					style=move || {
-						if active_cat.get().is_none() {
-							"background: var(--accent-emphasis); color: var(--fg-on-emphasis); border: 1px solid var(--accent-emphasis); font-family: inherit;"
-						} else {
-							"background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border); font-family: inherit;"
-						}
-					}
-					on:click=move |_| set_active_cat.set(None)
-				>
-					"All"
-				</button>
-				{Category::all()
-					.iter()
-					.map(|cat| {
-						let cat = *cat;
-						view! {
-							<button
-								class="h-8 px-3 text-[14px] font-medium rounded-[6px] cursor-pointer"
-								style=move || {
-									if active_cat.get() == Some(cat) {
-										"background: var(--accent-emphasis); color: var(--fg-on-emphasis); border: 1px solid var(--accent-emphasis); font-family: inherit;"
-									} else {
-										"background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border); font-family: inherit;"
-									}
-								}
-								on:click=move |_| set_active_cat.set(Some(cat))
-							>
-								{cat.label()}
-							</button>
-						}
-					})
-					.collect::<Vec<_>>()}
-			</div>
-
 			{move || {
-				let tools = filtered_tools();
+				let tools = filtered();
 				Category::all()
 					.iter()
 					.filter_map(|cat| {
-						let cat_tools: Vec<&ToolMeta> =
-							tools.iter().copied().filter(|t| t.category == *cat).collect();
+						let cat_tools: Vec<_> = tools
+							.iter()
+							.filter(|t| t.category == *cat)
+							.collect();
+
 						if cat_tools.is_empty() {
 							return None;
 						}
+
+						let count = cat_tools.len();
+
 						Some(view! {
 							<div class="mb-8">
 								<div
 									class="flex items-center gap-2 mb-3 pb-2"
-									style="border-bottom: 1px solid var(--border-muted);"
+									style="border-bottom: 1px solid var(--border-default);"
 								>
-									<span
-										class="text-[14px] font-semibold"
-										style="color: var(--fg-default);"
-									>
-										{cat.label()}
-									</span>
-									<span
-										class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[12px] font-medium rounded-[10px]"
-										style="background: var(--counter-bg); color: var(--fg-default);"
-									>
-										{cat_tools.len().to_string()}
-									</span>
+									<h3 class="text-base font-semibold">{cat.label()}</h3>
+									<span class="badge">{count.to_string()}</span>
 								</div>
-								<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+
+								<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 									{cat_tools
 										.into_iter()
 										.map(|tool| {
-											let path = tool.path();
 											view! {
-												<a
-													href={path}
-													class="block p-4 rounded-[6px] no-underline group"
-													style="background: var(--page-bg-subtle); border: 1px solid var(--border-default); color: inherit;"
-												>
-													<div class="flex items-center gap-2 mb-1.5">
+												<a href={tool.path()} class="tool-card">
+													<div class="flex items-start gap-3">
 														<span
-															class="flex items-center justify-center w-7 h-7 text-[14px] rounded-[6px]"
-															style="background: var(--page-bg-inset);"
-														>
-															{tool.icon}
-														</span>
-														<span
-															class="text-[14px] font-semibold"
-															style="color: var(--accent-fg);"
-														>
-															{tool.name}
-														</span>
+															class="inline-flex mt-0.5"
+															style="color: var(--fg-muted);"
+															inner_html=icons::svg(tool.icon)
+														/>
+														<div>
+															<div
+																class="font-semibold text-sm"
+																style="color: var(--accent-fg);"
+															>
+																{tool.name}
+															</div>
+															<div
+																class="text-xs mt-1 leading-relaxed"
+																style="color: var(--fg-muted);"
+															>
+																{tool.description}
+															</div>
+														</div>
 													</div>
-													<p
-														class="text-[12px]"
-														style="color: var(--fg-muted);"
-													>
-														{tool.description}
-													</p>
 												</a>
 											}
 										})
@@ -254,38 +201,15 @@ fn HomePage() -> impl IntoView {
 					.collect::<Vec<_>>()
 			}}
 		</div>
-
-		<footer
-			class="mt-12 py-6 px-6 text-center"
-			style="border-top: 1px solid var(--border-muted);"
-		>
-			<p class="text-[12px]" style="color: var(--fg-subtle);">
-				"Zakmes — Free developer toolkit built with Rust and WebAssembly 🇧🇪"
-			</p>
-		</footer>
 	}
 }
 
 #[component]
 fn NotFound() -> impl IntoView {
 	view! {
-		<div class="max-w-[960px] mx-auto px-4 py-16 text-center">
-			<h1
-				class="text-[32px] font-bold mb-2"
-				style="color: var(--fg-default);"
-			>
-				"404"
-			</h1>
-			<p class="text-[16px] mb-4" style="color: var(--fg-muted);">
-				"Tool not found."
-			</p>
-			<a
-				href="/"
-				class="text-[14px] no-underline"
-				style="color: var(--accent-fg);"
-			>
-				"← Back to all tools"
-			</a>
+		<div class="text-center py-16">
+			<h2 class="text-xl font-semibold mb-2">"Page not found"</h2>
+			<a href="/" style="color: var(--accent-fg);">"Back to homepage"</a>
 		</div>
 	}
 }
