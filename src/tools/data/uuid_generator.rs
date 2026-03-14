@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
@@ -25,8 +26,8 @@ fn generate_v7() -> String {
 
 #[component]
 pub fn UuidGenerator() -> impl IntoView {
-	let (output, set_output) = signal(String::new());
-	let (version, set_version) = signal("v4".to_string());
+	let (output, set_output) = use_tool_state("uuid_output", String::new());
+	let (version, set_version) = use_tool_state("uuid_version", "v4".to_string());
 
 	let generate_one = move || {
 		let uuid = match version.get().as_str() {

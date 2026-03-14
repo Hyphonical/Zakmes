@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
@@ -141,7 +142,7 @@ fn format_hsv(hsv: Hsv) -> String {
 
 #[component]
 pub fn ColorConverter() -> impl IntoView {
-	let (hex_input, set_hex_input) = signal("#3b82f6".to_string());
+	let (hex_input, set_hex_input) = use_tool_state("color_hex", "#3b82f6".to_string());
 
 	let rgb = move || hex_to_rgb(&hex_input.get());
 

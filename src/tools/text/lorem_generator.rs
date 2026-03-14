@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
@@ -48,8 +49,8 @@ fn generate_words(count: usize) -> String {
 
 #[component]
 pub fn LoremGenerator() -> impl IntoView {
-	let (mode, set_mode) = signal("paragraphs".to_string());
-	let (count, set_count) = signal(3usize);
+	let (mode, set_mode) = use_tool_state("lorem_mode", "paragraphs".to_string());
+	let (count, set_count) = use_tool_state("lorem_count", 3usize);
 
 	let output = Signal::derive(move || {
 		let c = count.get();

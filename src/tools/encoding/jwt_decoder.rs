@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use leptos::prelude::*;
@@ -96,7 +97,7 @@ fn is_expired(exp: i64) -> bool {
 
 #[component]
 pub fn JwtDecoder() -> impl IntoView {
-	let (input, set_input) = signal(String::new());
+	let (input, set_input) = use_tool_state("jwt_input", String::new());
 
 	let decoded = move || decode_jwt(&input.get());
 

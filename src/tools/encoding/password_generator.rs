@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 use leptos_icons::Icon;
@@ -45,12 +46,12 @@ fn generate_password(length: usize, upper: bool, lower: bool, num: bool, sym: bo
 
 #[component]
 pub fn PasswordGenerator() -> impl IntoView {
-	let (length, set_length) = signal(16usize);
-	let (upper, set_upper) = signal(true);
-	let (lower, set_lower) = signal(true);
-	let (num, set_num) = signal(true);
-	let (sym, set_sym) = signal(true);
-	let (trigger, set_trigger) = signal(0); // Used to force a regeneration
+	let (length, set_length) = use_tool_state("password_length", 16usize);
+	let (upper, set_upper) = use_tool_state("password_upper", true);
+	let (lower, set_lower) = use_tool_state("password_lower", true);
+	let (num, set_num) = use_tool_state("password_num", true);
+	let (sym, set_sym) = use_tool_state("password_sym", true);
+	let (trigger, set_trigger) = use_tool_state("password_trigger", 0);
 
 	let password = Signal::derive(move || {
 		trigger.track(); // Track the manual trigger

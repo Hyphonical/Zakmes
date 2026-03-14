@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 use leptos_icons::Icon;
@@ -64,9 +65,9 @@ fn trigger_download(bytes: &[u8], filename: &str, mime_type: &str) {
 #[component]
 pub fn ImageConverter() -> impl IntoView {
 	let (file_data, set_file_data) = signal::<Option<(String, Vec<u8>)>>(None);
-	let (target_fmt, set_target_fmt) = signal("png".to_string());
-	let (error_msg, set_error_msg) = signal(String::new());
-	let (is_converting, set_is_converting) = signal(false);
+	let (target_fmt, set_target_fmt) = use_tool_state("image_target_fmt", "png".to_string());
+	let (error_msg, set_error_msg) = use_tool_state("image_error_msg", String::new());
+	let (is_converting, set_is_converting) = use_tool_state("image_is_converting", false);
 
 	let on_file = Callback::new(move |(name, bytes): (String, Vec<u8>)| {
 		set_error_msg.set(String::new());

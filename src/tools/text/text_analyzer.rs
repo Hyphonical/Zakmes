@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
@@ -44,7 +45,7 @@ fn analyze(input: &str) -> TextStats {
 
 #[component]
 pub fn TextAnalyzer() -> impl IntoView {
-	let (input, set_input) = signal(String::new());
+	let (input, set_input) = use_tool_state("text_analyzer_input", String::new());
 
 	let stats = move || analyze(&input.get());
 

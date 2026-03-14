@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
@@ -38,8 +39,8 @@ fn validate_json(input: &str) -> String {
 
 #[component]
 pub fn JsonViewer() -> impl IntoView {
-	let (input, set_input) = signal(String::new());
-	let (mode, set_mode) = signal("format".to_string());
+	let (input, set_input) = use_tool_state("json_input", String::new());
+	let (mode, set_mode) = use_tool_state("json_mode", "format".to_string());
 
 	let output = move || {
 		let text = input.get();

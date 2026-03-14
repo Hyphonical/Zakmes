@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 use similar::{ChangeTag, TextDiff};
@@ -47,8 +48,8 @@ fn diff_stats(lines: &[DiffLine]) -> (usize, usize, usize) {
 
 #[component]
 pub fn DiffViewer() -> impl IntoView {
-	let (old_text, set_old_text) = signal(String::new());
-	let (new_text, set_new_text) = signal(String::new());
+	let (old_text, set_old_text) = use_tool_state("diff_old_text", String::new());
+	let (new_text, set_new_text) = use_tool_state("diff_new_text", String::new());
 
 	let diff_lines = move || {
 		let old = old_text.get();

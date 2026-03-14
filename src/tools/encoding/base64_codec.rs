@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use leptos::prelude::*;
@@ -30,8 +31,8 @@ pub fn decode(input: &str) -> Result<String, String> {
 // ── UI component ──────────────────────────────────────
 #[component]
 pub fn Base64Codec() -> impl IntoView {
-	let (input, set_input) = signal(String::new());
-	let (mode, set_mode) = signal("encode".to_string());
+	let (input, set_input) = use_tool_state("base64_input", String::new());
+	let (mode, set_mode) = use_tool_state("base64_mode", "encode".to_string());
 
 	let output = move || {
 		let text = input.get();

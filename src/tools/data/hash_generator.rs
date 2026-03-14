@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use digest::Digest;
 use leptos::prelude::*;
@@ -206,7 +207,7 @@ const ALGORITHMS: &[HashAlgo] = &[
 
 #[component]
 pub fn HashGenerator() -> impl IntoView {
-	let (input, set_input) = signal(String::new());
+	let (input, set_input) = use_tool_state("hash_input", String::new());
 
 	view! {
 		<ToolLayout meta=&META>

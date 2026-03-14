@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
@@ -209,7 +210,7 @@ const VARIANTS: &[CaseVariant] = &[
 
 #[component]
 pub fn CaseConverter() -> impl IntoView {
-	let (input, set_input) = signal(String::new());
+	let (input, set_input) = use_tool_state("case_input", String::new());
 
 	view! {
 		<ToolLayout meta=&META>

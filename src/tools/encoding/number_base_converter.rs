@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
@@ -72,8 +73,8 @@ fn to_hex(n: u128) -> String {
 
 #[component]
 pub fn NumberBaseConverter() -> impl IntoView {
-	let (input, set_input) = signal(String::new());
-	let (input_base, set_input_base) = signal("10".to_string());
+	let (input, set_input) = use_tool_state("number_input", String::new());
+	let (input_base, set_input_base) = use_tool_state("number_input_base", "10".to_string());
 
 	let parsed = move || {
 		let text = input.get();

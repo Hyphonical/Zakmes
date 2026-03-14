@@ -1,4 +1,5 @@
 use crate::components::*;
+use crate::hooks::use_tool_state;
 use crate::registry::*;
 use leptos::prelude::*;
 
@@ -27,8 +28,8 @@ pub fn url_decode(input: &str) -> Result<String, String> {
 
 #[component]
 pub fn UrlEncoder() -> impl IntoView {
-	let (input, set_input) = signal(String::new());
-	let (mode, set_mode) = signal("encode".to_string());
+	let (input, set_input) = use_tool_state("url_input", String::new());
+	let (mode, set_mode) = use_tool_state("url_mode", "encode".to_string());
 
 	let output = move || {
 		let text = input.get();
