@@ -85,6 +85,7 @@ pub fn all_tools() -> Vec<&'static ToolMeta> {
 		&crate::tools::text::lorem_generator::META,
 		&crate::tools::text::string_escape::META,
 		&crate::tools::text::regex_tester::META,
+		&crate::tools::text::markdown_preview::META,
 		// Data
 		&crate::tools::data::json_viewer::META,
 		&crate::tools::data::uuid_generator::META,
@@ -102,6 +103,7 @@ pub fn all_tools() -> Vec<&'static ToolMeta> {
 		&crate::tools::web::unit_converter::META,
 		// Media
 		&crate::tools::media::image_converter::META,
+		&crate::tools::media::image_optimizer::META,
 		// Time
 		&crate::tools::time::timestamp_converter::META,
 		// DevOps

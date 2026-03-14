@@ -24,6 +24,7 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/text/lorem") view=crate::tools::text::lorem_generator::LoremGenerator />
 						<Route path=path!("/text/string-escape") view=crate::tools::text::string_escape::StringEscape />
 						<Route path=path!("/text/regex") view=crate::tools::text::regex_tester::RegexTester />
+						<Route path=path!("/text/markdown-preview") view=crate::tools::text::markdown_preview::MarkdownPreview />
 
 						// Data
 						<Route path=path!("/data/json") view=crate::tools::data::json_viewer::JsonViewer />
@@ -44,7 +45,8 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/web/unit-converter") view=crate::tools::web::unit_converter::UnitConverter />
 
 						// Media
-						<Route path=path!("/media/image-converter") view=crate::tools::media::image_converter::ImageConverter />
+						<Route path=path!("/media/converter") view=crate::tools::media::image_converter::ImageConverter />
+						<Route path=path!("/media/optimizer") view=crate::tools::media::image_optimizer::ImageOptimizer />
 
 						// Time
 						<Route path=path!("/time/timestamp") view=crate::tools::time::timestamp_converter::TimestampConverter />
