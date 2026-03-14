@@ -28,7 +28,7 @@ web-sys = { version = "0.3", features = [
 
 # ── Icons ──────────────────────────────────────────────
 leptos_icons  = "0.7"
-icondata      = { version = "0.7", default-features = false, features = ["github-octicons"] }
+icondata      = { version = "0.7", default-features = false, features = ["github-octicons", "lucide"] }
 icondata_core = "0.1"
 
 # ── Serialization ──────────────────────────────────────
@@ -43,8 +43,26 @@ log       = "0.4"
 wasm-logger = "0.2"
 
 # ── Tool dependencies (feature-gated) ─────────────────
+
+# Text
 base64  = "0.22"
 similar = "2"
+lipsum  = "0.9"
+
+# Hashing
+digest    = "0.10"
+md-5      = "0.10"
+sha1      = "0.10"
+sha2      = "0.10"
+sha3      = "0.10"
+blake2    = "0.10"
+blake3    = "1"
+ripemd    = "0.1"
+whirlpool = "0.10"
+sm3       = "0.4"
+tiger     = "0.2"
+groestl   = "0.10"
+streebog  = "0.10"
 
 # ── Release profile (optimized for WASM size) ─────────
 [profile.release]

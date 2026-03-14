@@ -24,6 +24,9 @@
     --focus-shadow:    0 0 0 3px rgba(9, 105, 218, 0.3);
     --accent-subtle:   #ddf4ff;
     --border-hover:    #0969da;
+    --success-fg:    #1a7f37;
+    --attention-fg:  #9a6700;
+    --danger-fg:     #d1242f;
 }
 
 /* ── Dark theme ────────────────────────────────────────── */
@@ -45,6 +48,9 @@
     --focus-shadow:    0 0 0 3px rgba(31, 111, 235, 0.3);
     --accent-subtle:   #121d2f;
     --border-hover:    #4493f8;
+    --success-fg:    #3fb950;
+    --attention-fg:  #d29922;
+    --danger-fg:     #f85149;
 }
 
 /* ── Base ──────────────────────────────────────────────── */

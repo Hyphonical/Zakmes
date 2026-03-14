@@ -15,6 +15,9 @@ pub fn App() -> impl IntoView {
 					<Route path=path!("/encoding/base64") view=crate::tools::base64_codec::Base64Codec />
 					<Route path=path!("/data/json") view=crate::tools::json_viewer::JsonViewer />
 					<Route path=path!("/text/text-analyzer") view=crate::tools::text_analyzer::TextAnalyzer />
+					<Route path=path!("/data/hash") view=crate::tools::hash_generator::HashGenerator />
+					<Route path=path!("/text/lorem") view=crate::tools::lorem_generator::LoremGenerator />
+					<Route path=path!("/web/color") view=crate::tools::color_converter::ColorConverter />
 				</Routes>
 			</main>
 		</Router>
@@ -59,7 +62,7 @@ fn Nav() -> impl IntoView {
 				class="font-semibold text-base no-underline flex items-center gap-2"
 				style="color: var(--fg-default);"
 			>
-				<Icon icon=icondata::OcToolsSm />
+				<Icon icon=icondata::LuPocketKnife />
 				<span>"Zakmes"</span>
 			</a>
 			<div class="flex items-center gap-1">
