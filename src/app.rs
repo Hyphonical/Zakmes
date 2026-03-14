@@ -1,6 +1,6 @@
-use crate::icons;
 use crate::registry::*;
 use leptos::prelude::*;
+use leptos_icons::Icon;
 use leptos_router::components::*;
 use leptos_router::path;
 
@@ -59,21 +59,18 @@ fn Nav() -> impl IntoView {
 				class="font-semibold text-base no-underline flex items-center gap-2"
 				style="color: var(--fg-default);"
 			>
-				<span inner_html=icons::svg("tools") />
+				<Icon icon=icondata::OcToolsSm />
 				<span>"Zakmes"</span>
 			</a>
 			<div class="flex items-center gap-1">
 				<button class="btn-base btn-invisible" on:click=toggle title="Toggle theme">
-					<span
-						class="inline-flex"
-						inner_html=move || {
-							if theme.get() == "dark" {
-								icons::svg("sun")
-							} else {
-								icons::svg("moon")
-							}
+					{move || {
+						if theme.get() == "dark" {
+							view! { <Icon icon=icondata::OcSunSm /> }.into_any()
+						} else {
+							view! { <Icon icon=icondata::OcMoonSm /> }.into_any()
 						}
-					/>
+					}}
 				</button>
 				<a
 					href="https://github.com/Hyphonical/Zakmes"
@@ -82,7 +79,7 @@ fn Nav() -> impl IntoView {
 					class="btn-base btn-invisible no-underline"
 					title="View on GitHub"
 				>
-					<span inner_html=icons::svg("mark-github") />
+					<Icon icon=icondata::OcMarkGithubSm />
 				</a>
 			</div>
 		</header>
@@ -170,11 +167,9 @@ fn HomePage() -> impl IntoView {
 											view! {
 												<a href={tool.path()} class="tool-card">
 													<div class="flex items-start gap-3">
-														<span
-															class="inline-flex mt-0.5"
-															style="color: var(--fg-muted);"
-															inner_html=icons::svg(tool.icon)
-														/>
+														<span class="mt-0.5" style="color: var(--fg-muted);">
+															<Icon icon=tool.icon />
+														</span>
 														<div>
 															<div
 																class="font-semibold text-sm"

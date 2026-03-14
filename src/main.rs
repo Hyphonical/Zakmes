@@ -1,6 +1,5 @@
 mod app;
 mod components;
-mod icons;
 mod registry;
 mod tools;
 

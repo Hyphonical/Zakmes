@@ -2,11 +2,13 @@ use crate::components::*;
 use crate::registry::*;
 use leptos::prelude::*;
 
+// ── Metadata ───────────────────────────────────────────
+
 pub static META: ToolMeta = ToolMeta {
 	id: "json",
 	name: "JSON Viewer",
 	description: "Format, validate, and minify JSON",
-	icon: "code",
+	icon: icondata::OcCodeSm,
 	category: Category::Data,
 	keywords: &["json", "format", "pretty", "validate", "minify"],
 };

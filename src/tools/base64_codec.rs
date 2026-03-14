@@ -3,17 +3,19 @@ use crate::registry::*;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use leptos::prelude::*;
 
-// ── 1. Metadata ───────────────────────────────────────
+// ── Metadata ───────────────────────────────────────────
+
 pub static META: ToolMeta = ToolMeta {
 	id: "base64",
 	name: "Base64 Encode / Decode",
 	description: "Encode and decode Base64 strings",
-	icon: "key",
+	icon: icondata::OcKeySm,
 	category: Category::Encoding,
 	keywords: &["base64", "encode", "decode", "binary"],
 };
 
-// ── 2. Pure logic (no UI, no browser) ─────────────────
+// ── Pure logic ─────────────────────────────────────────
+
 pub fn encode(input: &[u8]) -> String {
 	STANDARD.encode(input)
 }
@@ -25,7 +27,7 @@ pub fn decode(input: &str) -> Result<String, String> {
 		.and_then(|bytes| String::from_utf8(bytes).map_err(|e| format!("Not valid UTF-8: {e}")))
 }
 
-// ── 3. UI component ──────────────────────────────────
+// ── UI component ──────────────────────────────────────
 #[component]
 pub fn Base64Codec() -> impl IntoView {
 	let (input, set_input) = signal(String::new());

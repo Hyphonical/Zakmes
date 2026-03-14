@@ -1,6 +1,6 @@
-use crate::icons;
 use crate::registry::ToolMeta;
 use leptos::prelude::*;
+use leptos_icons::Icon;
 
 /// Page wrapper. GitHub-style breadcrumb + tool heading with icon.
 #[component]
@@ -12,13 +12,19 @@ pub fn ToolLayout(meta: &'static ToolMeta, children: Children) -> impl IntoView 
 			<div class="mb-6">
 				<nav class="breadcrumb mb-3">
 					<a href="/">"Zakmes"</a>
-					<span class="breadcrumb-sep inline-flex" inner_html=icons::svg("chevron-right") />
+					<span class="breadcrumb-sep">
+						<Icon icon=icondata::OcChevronRightSm />
+					</span>
 					<a href={category_path}>{meta.category.label()}</a>
-					<span class="breadcrumb-sep inline-flex" inner_html=icons::svg("chevron-right") />
+					<span class="breadcrumb-sep">
+						<Icon icon=icondata::OcChevronRightSm />
+					</span>
 					<span>{meta.name}</span>
 				</nav>
 				<h2 class="text-xl font-semibold flex items-center gap-2">
-					<span style="color: var(--fg-muted);" inner_html=icons::svg(meta.icon) />
+					<span style="color: var(--fg-muted);">
+						<Icon icon=meta.icon />
+					</span>
 					<span>{meta.name}</span>
 				</h2>
 				<p class="text-sm mt-1" style="color: var(--fg-muted);">
@@ -47,7 +53,7 @@ pub fn InputPanel(
 					on:click=move |_| set_value.set(String::new())
 					title="Clear"
 				>
-					<span inner_html=icons::svg("x") />
+					<Icon icon=icondata::OcXSm />
 				</button>
 			</div>
 			<textarea
@@ -113,16 +119,13 @@ pub fn CopyButton(value: Signal<String>) -> impl IntoView {
 
 	view! {
 		<button class="btn-base btn-default btn-sm" on:click=on_click title="Copy to clipboard">
-			<span
-				class="inline-flex"
-				inner_html=move || {
-					if copied.get() {
-						icons::svg("check")
-					} else {
-						icons::svg("copy")
-					}
+			{move || {
+				if copied.get() {
+					view! { <Icon icon=icondata::OcCheckSm /> }.into_any()
+				} else {
+					view! { <Icon icon=icondata::OcCopySm /> }.into_any()
 				}
-			/>
+			}}
 			{move || if copied.get() { "Copied" } else { "Copy" }}
 		</button>
 	}

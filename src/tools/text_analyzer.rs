@@ -2,11 +2,13 @@ use crate::components::*;
 use crate::registry::*;
 use leptos::prelude::*;
 
+// ── Metadata ───────────────────────────────────────────
+
 pub static META: ToolMeta = ToolMeta {
 	id: "text-analyzer",
 	name: "Text Analyzer",
 	description: "Character, word, line, and byte counts",
-	icon: "note",
+	icon: icondata::OcNoteSm,
 	category: Category::Text,
 	keywords: &["text", "count", "words", "characters", "lines", "bytes"],
 };
@@ -73,21 +75,18 @@ pub fn TextAnalyzer() -> impl IntoView {
 }
 
 #[component]
-fn StatBox(
-    label: &'static str,
-    value: impl Fn() -> usize + Send + 'static,
-) -> impl IntoView {
-    view! {
-        <div class="stat-box">
-            <div
-                class="text-2xl font-bold tabular-nums"
-                style="color: var(--fg-default);"
-            >
-                {move || value().to_string()}
-            </div>
-            <div class="text-xs mt-1" style="color: var(--fg-muted);">
-                {label}
-            </div>
-        </div>
-    }
+fn StatBox(label: &'static str, value: impl Fn() -> usize + Send + 'static) -> impl IntoView {
+	view! {
+		<div class="stat-box">
+			<div
+				class="text-2xl font-bold tabular-nums"
+				style="color: var(--fg-default);"
+			>
+				{move || value().to_string()}
+			</div>
+			<div class="text-xs mt-1" style="color: var(--fg-muted);">
+				{label}
+			</div>
+		</div>
+	}
 }

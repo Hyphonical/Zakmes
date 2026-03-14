@@ -32,7 +32,7 @@ pub struct ToolMeta {
 	pub id: &'static str,
 	pub name: &'static str,
 	pub description: &'static str,
-	pub icon: &'static str,
+	pub icon: &'static icondata_core::IconData,
 	pub category: Category,
 	pub keywords: &'static [&'static str],
 }
