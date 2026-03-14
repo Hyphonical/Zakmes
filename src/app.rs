@@ -2,24 +2,44 @@ use crate::registry::*;
 use leptos::prelude::*;
 use leptos_icons::Icon;
 use leptos_router::components::*;
+use leptos_router::hooks::use_params_map;
 use leptos_router::path;
 
 #[component]
 pub fn App() -> impl IntoView {
 	view! {
 		<Router>
-			<Nav />
-			<main class="max-w-5xl mx-auto px-4 py-8">
-				<Routes fallback=|| view! { <NotFound /> }>
-					<Route path=path!("/") view=HomePage />
-					<Route path=path!("/encoding/base64") view=crate::tools::base64_codec::Base64Codec />
-					<Route path=path!("/data/json") view=crate::tools::json_viewer::JsonViewer />
-					<Route path=path!("/text/text-analyzer") view=crate::tools::text_analyzer::TextAnalyzer />
-					<Route path=path!("/data/hash") view=crate::tools::hash_generator::HashGenerator />
-					<Route path=path!("/text/lorem") view=crate::tools::lorem_generator::LoremGenerator />
-					<Route path=path!("/web/color") view=crate::tools::color_converter::ColorConverter />
-				</Routes>
-			</main>
+			<div class="min-h-screen flex flex-col">
+				<Nav />
+				<main class="flex-1 w-full max-w-5xl mx-auto px-4 py-8">
+					<Routes fallback=|| view! { <NotFound /> }>
+						<Route path=path!("/") view=HomePage />
+						// Dynamic category route
+						<Route path=path!("/:category") view=CategoryPage />
+
+						// Text
+						<Route path=path!("/text/text-analyzer") view=crate::tools::text::text_analyzer::TextAnalyzer />
+						<Route path=path!("/text/case") view=crate::tools::text::case_converter::CaseConverter />
+						<Route path=path!("/text/diff") view=crate::tools::text::diff_viewer::DiffViewer />
+						<Route path=path!("/text/lorem") view=crate::tools::text::lorem_generator::LoremGenerator />
+
+						// Data
+						<Route path=path!("/data/json") view=crate::tools::data::json_viewer::JsonViewer />
+						<Route path=path!("/data/uuid") view=crate::tools::data::uuid_generator::UuidGenerator />
+						<Route path=path!("/data/hash") view=crate::tools::data::hash_generator::HashGenerator />
+
+						// Encoding
+						<Route path=path!("/encoding/base64") view=crate::tools::encoding::base64_codec::Base64Codec />
+						<Route path=path!("/encoding/url") view=crate::tools::encoding::url_encoder::UrlEncoder />
+						<Route path=path!("/encoding/jwt") view=crate::tools::encoding::jwt_decoder::JwtDecoder />
+						<Route path=path!("/encoding/base-converter") view=crate::tools::encoding::number_base_converter::NumberBaseConverter />
+
+						// Web
+						<Route path=path!("/web/color") view=crate::tools::web::color_converter::ColorConverter />
+					</Routes>
+				</main>
+				<Footer />
+			</div>
 		</Router>
 	}
 }
@@ -99,30 +119,89 @@ fn get_initial_theme() -> String {
 
 #[component]
 fn HomePage() -> impl IntoView {
+	view! { <Catalog /> }
+}
+
+#[component]
+fn CategoryPage() -> impl IntoView {
+	let params = use_params_map();
+
+	let category = move || {
+		let map = params.read();
+		match map.get("category") {
+			Some(slug) => Category::from_slug(&slug),
+			None => None,
+		}
+	};
+
+	view! {
+		{move || match category() {
+			Some(cat) => view! { <Catalog category_filter=cat /> }.into_any(),
+			None => view! { <NotFound /> }.into_any(),
+		}}
+	}
+}
+
+#[component]
+fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView {
 	let (query, set_query) = signal(String::new());
 
 	let filtered = move || {
 		let q = query.get().to_lowercase();
-		let tools = all_tools();
-		if q.is_empty() {
-			return tools;
+		let mut tools = all_tools();
+
+		if let Some(cat) = category_filter {
+			tools.retain(|t| t.category == cat);
 		}
-		tools
-			.into_iter()
-			.filter(|t| {
+
+		if !q.is_empty() {
+			tools.retain(|t| {
 				t.name.to_lowercase().contains(&q)
 					|| t.description.to_lowercase().contains(&q)
 					|| t.keywords.iter().any(|k| k.contains(&q))
-			})
-			.collect()
+			});
+		}
+		tools
+	};
+
+	let title = category_filter
+		.map(|c| format!("{} Tools", c.label()))
+		.unwrap_or_else(|| "Developer Toolkit".to_string());
+
+	let subtitle = category_filter
+		.map(|c| {
+			format!(
+				"Free {} utilities that run entirely in your browser.",
+				c.label().to_lowercase()
+			)
+		})
+		.unwrap_or_else(|| {
+			"Free tools that run entirely in your browser. No signups, no tracking, no server."
+				.to_string()
+		});
+
+	let categories_to_show = match category_filter {
+		Some(cat) => vec![cat],
+		None => Category::all().to_vec(),
 	};
 
 	view! {
 		<div>
 			<div class="mb-8">
-				<h2 class="text-2xl font-bold mb-1">"Developer Toolkit"</h2>
+				{if category_filter.is_some() {
+					Some(view! {
+						<div class="mb-2">
+							<a href="/" class="text-sm no-underline hover:underline" style="color: var(--accent-fg);">
+								"← All tools"
+							</a>
+						</div>
+					})
+				} else {
+					None
+				}}
+				<h2 class="text-2xl font-bold mb-1">{title}</h2>
 				<p class="text-base" style="color: var(--fg-muted);">
-					"Free tools that run entirely in your browser. No signups, no tracking, no server."
+					{subtitle}
 				</p>
 			</div>
 
@@ -139,12 +218,13 @@ fn HomePage() -> impl IntoView {
 
 			{move || {
 				let tools = filtered();
-				Category::all()
+				categories_to_show
 					.iter()
 					.filter_map(|cat| {
 						let cat_tools: Vec<_> = tools
 							.iter()
 							.filter(|t| t.category == *cat)
+							.copied()
 							.collect();
 
 						if cat_tools.is_empty() {
@@ -155,13 +235,19 @@ fn HomePage() -> impl IntoView {
 
 						Some(view! {
 							<div class="mb-8">
-								<div
-									class="flex items-center gap-2 mb-3 pb-2"
-									style="border-bottom: 1px solid var(--border-default);"
-								>
-									<h3 class="text-base font-semibold">{cat.label()}</h3>
-									<span class="badge">{count.to_string()}</span>
-								</div>
+								{if category_filter.is_none() {
+									Some(view! {
+										<div
+											class="flex items-center gap-2 mb-3 pb-2"
+											style="border-bottom: 1px solid var(--border-default);"
+										>
+											<h3 class="text-base font-semibold">{cat.label()}</h3>
+											<span class="badge">{count.to_string()}</span>
+										</div>
+									})
+								} else {
+									None
+								}}
 
 								<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 									{cat_tools
@@ -209,5 +295,26 @@ fn NotFound() -> impl IntoView {
 			<h2 class="text-xl font-semibold mb-2">"Page not found"</h2>
 			<a href="/" style="color: var(--accent-fg);">"Back to homepage"</a>
 		</div>
+	}
+}
+
+#[component]
+fn Footer() -> impl IntoView {
+	view! {
+		<footer
+			class="py-6 text-center text-sm"
+			style="color: var(--fg-muted); border-top: 1px solid var(--border-default);"
+		>
+			"Built with Rust & WebAssembly. "
+			<a
+				href="https://github.com/Hyphonical/Zakmes"
+				target="_blank"
+				rel="noopener"
+				class="no-underline hover:underline"
+				style="color: var(--accent-fg);"
+			>
+				"View source on GitHub"
+			</a>
+		</footer>
 	}
 }

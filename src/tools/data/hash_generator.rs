@@ -7,7 +7,7 @@ pub static META: ToolMeta = ToolMeta {
 	id: "hash",
 	name: "Hash Generator",
 	description: "Generate and compare cryptographic hashes",
-	icon: icondata::OcShieldLockSm, // change to whatever exists
+	icon: icondata::OcShieldLockSm,
 	category: Category::Data,
 	keywords: &[
 		"hash",
@@ -26,8 +26,6 @@ pub static META: ToolMeta = ToolMeta {
 	],
 };
 
-// ── Generic hash helper ───────────────────────────────
-
 fn hash_hex<D: Digest>(input: &[u8]) -> String {
 	D::digest(input)
 		.iter()
@@ -38,8 +36,6 @@ fn hash_hex<D: Digest>(input: &[u8]) -> String {
 fn hash_blake3(input: &[u8]) -> String {
 	blake3::hash(input).to_hex().to_string()
 }
-
-// ── Algorithm definitions ─────────────────────────────
 
 #[derive(Clone, Copy, PartialEq)]
 enum Security {
@@ -208,8 +204,6 @@ const ALGORITHMS: &[HashAlgo] = &[
 	},
 ];
 
-// ── UI ────────────────────────────────────────────────
-
 #[component]
 pub fn HashGenerator() -> impl IntoView {
 	let (input, set_input) = signal(String::new());
@@ -267,39 +261,12 @@ pub fn HashGenerator() -> impl IntoView {
 								} else {
 									None
 								}}
-								<HashRow name=algo.name value=value />
+								<ValueRow label=algo.name value=value label_width="110px" />
 							}
 						})
 						.collect::<Vec<_>>()}
 				</div>
 			</div>
 		</ToolLayout>
-	}
-}
-
-#[component]
-fn HashRow(name: &'static str, value: Signal<String>) -> impl IntoView {
-	view! {
-		<div
-			class="flex items-center gap-3 px-3 py-2"
-			style="border-bottom: 1px solid var(--border-default);"
-		>
-			<span
-				class="text-xs font-mono font-medium shrink-0"
-				style="width: 110px; color: var(--fg-muted);"
-			>
-				{name}
-			</span>
-			<span
-				class="font-mono text-xs break-all flex-1 select-all"
-				style="color: var(--fg-default);"
-			>
-				{move || {
-					let v = value.get();
-					if v.is_empty() { "\u{00a0}".to_string() } else { v }
-				}}
-			</span>
-			<CopyButton value=value />
-		</div>
 	}
 }

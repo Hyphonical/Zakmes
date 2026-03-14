@@ -33,6 +33,16 @@ impl Category {
 			Category::Web,
 		]
 	}
+
+	pub fn from_slug(slug: &str) -> Option<Self> {
+		match slug {
+			"text" => Some(Category::Text),
+			"data" => Some(Category::Data),
+			"encoding" => Some(Category::Encoding),
+			"web" => Some(Category::Web),
+			_ => None,
+		}
+	}
 }
 
 #[derive(Debug, Clone)]
@@ -53,11 +63,21 @@ impl ToolMeta {
 
 pub fn all_tools() -> Vec<&'static ToolMeta> {
 	vec![
-		&crate::tools::json_viewer::META,
-		&crate::tools::base64_codec::META,
-		&crate::tools::text_analyzer::META,
-		&crate::tools::hash_generator::META,
-		&crate::tools::lorem_generator::META,
-		&crate::tools::color_converter::META,
+		// Text
+		&crate::tools::text::text_analyzer::META,
+		&crate::tools::text::case_converter::META,
+		&crate::tools::text::diff_viewer::META,
+		&crate::tools::text::lorem_generator::META,
+		// Data
+		&crate::tools::data::json_viewer::META,
+		&crate::tools::data::uuid_generator::META,
+		&crate::tools::data::hash_generator::META,
+		// Encoding
+		&crate::tools::encoding::base64_codec::META,
+		&crate::tools::encoding::url_encoder::META,
+		&crate::tools::encoding::jwt_decoder::META,
+		&crate::tools::encoding::number_base_converter::META,
+		// Web
+		&crate::tools::web::color_converter::META,
 	]
 }

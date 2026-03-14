@@ -163,3 +163,46 @@ pub fn SegmentedControl(
 		</div>
 	}
 }
+
+/// A generic list row for outputting values (Hashes, Case conversions, Bases, etc)
+#[component]
+pub fn ValueRow(
+	label: &'static str,
+	value: Signal<String>,
+	#[prop(into, optional)] copy_value: Option<Signal<String>>,
+	#[prop(into, optional)] prefix: Option<&'static str>,
+	#[prop(into, optional)] label_width: Option<&'static str>,
+) -> impl IntoView {
+	let text_to_copy = copy_value.unwrap_or(value);
+	let width = label_width.unwrap_or("100px");
+
+	view! {
+		<div
+			class="flex items-center gap-3 px-3 py-2"
+			style="border-bottom: 1px solid var(--border-default);"
+		>
+			<span
+				class="text-xs font-medium shrink-0"
+				style=format!("width: {}; color: var(--fg-muted);", width)
+			>
+				{label}
+			</span>
+			<span
+				class="font-mono text-[13px] break-all flex-1 select-all"
+				style="color: var(--fg-default);"
+			>
+				{move || {
+					let v = value.get();
+					if v.is_empty() {
+						"\u{00a0}".to_string()
+					} else if let Some(p) = prefix {
+						format!("{}{}", p, v)
+					} else {
+						v
+					}
+				}}
+			</span>
+			<CopyButton value=text_to_copy />
+		</div>
+	}
+}

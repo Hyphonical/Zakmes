@@ -6,7 +6,7 @@ pub static META: ToolMeta = ToolMeta {
 	id: "color",
 	name: "Color Converter",
 	description: "Convert colors between HEX, RGB, HSL, and HSV",
-	icon: icondata::OcPaintbrushSm, // change if needed
+	icon: icondata::OcPaintbrushSm,
 	category: Category::Web,
 	keywords: &["color", "hex", "rgb", "hsl", "hsv", "convert", "picker"],
 };
@@ -197,33 +197,19 @@ pub fn ColorConverter() -> impl IntoView {
 
 				// Right: output formats
 				<div class="flex flex-col gap-4">
-					<ColorOutput label="HEX" value=hex_out />
-					<ColorOutput label="RGB" value=rgb_out />
-					<ColorOutput label="HSL" value=hsl_out />
-					<ColorOutput label="HSV" value=hsv_out />
+					<div class="panel">
+						<div class="panel-header">
+							<span>"Formats"</span>
+						</div>
+						<div>
+							<ValueRow label="HEX" value=hex_out label_width="50px" />
+							<ValueRow label="RGB" value=rgb_out label_width="50px" />
+							<ValueRow label="HSL" value=hsl_out label_width="50px" />
+							<ValueRow label="HSV" value=hsv_out label_width="50px" />
+						</div>
+					</div>
 				</div>
 			</div>
 		</ToolLayout>
-	}
-}
-
-#[component]
-fn ColorOutput(label: &'static str, value: Signal<String>) -> impl IntoView {
-	view! {
-		<div class="panel">
-			<div class="panel-header">
-				<span>{label}</span>
-				<CopyButton value=value />
-			</div>
-			<div
-				class="font-mono text-[13px] p-3"
-				style="background: var(--page-bg); color: var(--fg-default);"
-			>
-				{move || {
-					let v = value.get();
-					if v.is_empty() { "\u{00a0}".to_string() } else { v }
-				}}
-			</div>
-		</div>
 	}
 }

@@ -6,7 +6,7 @@ pub static META: ToolMeta = ToolMeta {
 	id: "lorem",
 	name: "Lorem Ipsum Generator",
 	description: "Generate placeholder text in various formats",
-	icon: icondata::OcTypographySm, // change if needed
+	icon: icondata::OcTypographySm,
 	category: Category::Text,
 	keywords: &["lorem", "ipsum", "placeholder", "dummy", "text", "generate"],
 };
