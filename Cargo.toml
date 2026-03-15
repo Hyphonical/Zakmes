@@ -25,7 +25,9 @@ web-sys = { version = "0.3", features = [
     "Element", "HtmlElement",
     "Event", "DragEvent", "DataTransfer",
     "File", "FileList", "Blob", "BlobPropertyBag", "Url",
-    "Location", "History", "UrlSearchParams"
+    "Location", "History", "UrlSearchParams", "PointerEvent",
+    "DomRect", "WheelEvent", "MouseEvent",
+    "AddEventListenerOptions", "EventTarget",
 ] }
 
 # ── Icons ──────────────────────────────────────────────
@@ -75,7 +77,7 @@ groestl   = "0.10"
 streebog  = "0.10"
 
 # Media
-image  = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "ico"] }
+image   = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "ico"] }
 
 # Time
 chrono = { version = "0.4", features = ["wasmbind"] }

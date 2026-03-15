@@ -321,3 +321,345 @@ pub fn Slider(
 		</div>
 	}
 }
+
+#[component]
+pub fn ImagePreview(
+	#[prop(into)] src: Signal<Option<String>>,
+	#[prop(optional, into)] label: Option<&'static str>,
+	#[prop(optional)] transparent: bool,
+) -> impl IntoView {
+	let bg_style = if transparent {
+		"background: repeating-conic-gradient(#80808020 0% 25%, transparent 0% 50%) 0 0 / 16px 16px;"
+	} else {
+		""
+	};
+
+	view! {
+		<Show when=move || src.get().is_some()>
+			<div>
+				{label.map(|l| view! {
+					<p class="text-xs mb-1" style="color: var(--fg-muted);">{l}</p>
+				})}
+				<div
+					class="rounded overflow-hidden"
+					style=format!("border: 1px solid var(--border-default); {bg_style}")
+				>
+					<img
+						src=move || src.get().unwrap_or_default()
+						class="w-full object-contain"
+						style="max-height: 24rem;"
+					/>
+				</div>
+			</div>
+		</Show>
+	}
+}
+
+#[component]
+pub fn DownloadButton(
+	#[prop(into)] href: Signal<String>,
+	#[prop(into)] filename: String,
+	#[prop(optional, into)] label: Option<String>,
+) -> impl IntoView {
+	let display = label.unwrap_or_else(|| "Download".to_string());
+
+	view! {
+		<a
+			href=move || href.get()
+			download=filename
+			class="btn-base btn-primary btn-sm inline-flex items-center gap-1.5"
+		>
+			<Icon icon=icondata::LuDownload width="16" height="16"/>
+			{display}
+		</a>
+	}
+}
+
+#[component]
+pub fn ProgressBar(
+	#[prop(into)] value: Signal<f64>,
+	#[prop(into, optional)] label: Option<Signal<String>>,
+) -> impl IntoView {
+	let is_indeterminate = move || value.get() < 0.0;
+	let width_str = move || format!("{}%", (value.get().clamp(0.0, 1.0) * 100.0) as u32);
+
+	view! {
+		<div class="flex flex-col gap-1.5">
+			{label.map(|l| view! {
+				<div class="flex justify-between text-xs" style="color: var(--fg-muted);">
+					<span>{move || l.get()}</span>
+					<Show when=move || !is_indeterminate()>
+						<span>{move || format!("{}%", (value.get().clamp(0.0, 1.0) * 100.0) as u32)}</span>
+					</Show>
+				</div>
+			})}
+			<div class="w-full rounded-full overflow-hidden" style="height: 6px; background: var(--border-default);">
+				{move || if is_indeterminate() {
+					view! {
+						<div
+							class="animate-pulse rounded-full"
+							style="width: 40%; height: 100%; background: var(--accent-fg);"
+						/>
+					}.into_any()
+				} else {
+					view! {
+						<div
+							class="rounded-full"
+							style=move || format!(
+								"width: {}; height: 100%; background: var(--accent-fg); transition: width 0.3s ease;",
+								width_str()
+							)
+						/>
+					}.into_any()
+				}}
+			</div>
+		</div>
+	}
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum CompDrag {
+	None,
+	Slider,
+	Pan {
+		sx: f64,
+		sy: f64,
+		spx: f64,
+		spy: f64,
+	},
+}
+
+#[component]
+pub fn ImageCompare(
+	#[prop(into)] before: Signal<String>,
+	#[prop(into)] after: Signal<String>,
+	#[prop(optional)] before_label: Option<&'static str>,
+	#[prop(optional)] after_label: Option<&'static str>,
+) -> impl IntoView {
+	let (pos, set_pos) = signal(50.0f64);
+	let (zoom, set_zoom) = signal(1.0f64);
+	let (pan_x, set_pan_x) = signal(0.0f64);
+	let (pan_y, set_pan_y) = signal(0.0f64);
+	let (drag, set_drag) = signal(CompDrag::None);
+
+	let vp = NodeRef::<leptos::html::Div>::new();
+	let bl = before_label.unwrap_or("Before");
+	let al = after_label.unwrap_or("After");
+
+	let get_rect = move || vp.get().map(|e| e.get_bounding_client_rect());
+
+	let move_slider = move |client_x: f64| {
+		if let Some(r) = get_rect() {
+			set_pos.set(((client_x - r.left()) / r.width() * 100.0).clamp(0.5, 99.5));
+		}
+	};
+
+	// Non-passive wheel listener so preventDefault stops page scroll
+	Effect::new(move || {
+		let Some(node) = vp.get() else { return };
+		let cb = wasm_bindgen::closure::Closure::wrap(Box::new(move |ev: web_sys::WheelEvent| {
+			ev.prevent_default();
+			let Some(r) = get_rect() else { return };
+
+			let factor = if ev.delta_y() < 0.0 { 1.15 } else { 1.0 / 1.15 };
+			let old_z = zoom.get();
+			let new_z = (old_z * factor).clamp(1.0, 20.0);
+
+			// Zoom toward cursor position
+			let cx = ev.client_x() as f64 - r.left();
+			let cy = ev.client_y() as f64 - r.top();
+			let ratio = new_z / old_z;
+
+			set_pan_x.set(cx - (cx - pan_x.get()) * ratio);
+			set_pan_y.set(cy - (cy - pan_y.get()) * ratio);
+			set_zoom.set(new_z);
+		}) as Box<dyn FnMut(_)>);
+
+		let opts = web_sys::AddEventListenerOptions::new();
+		opts.set_passive(false);
+		let _ = node.add_event_listener_with_callback_and_add_event_listener_options(
+			"wheel",
+			cb.as_ref().unchecked_ref(),
+			&opts,
+		);
+		cb.forget();
+	});
+
+	let on_down = move |ev: web_sys::PointerEvent| {
+		ev.prevent_default();
+		let Some(r) = get_rect() else { return };
+
+		let x = ev.client_x() as f64 - r.left();
+		let slider_x = pos.get() / 100.0 * r.width();
+
+		// Near the slider handle, or not zoomed → slider drag
+		// Away from slider + zoomed → pan drag
+		if (x - slider_x).abs() < 20.0 || zoom.get() <= 1.01 {
+			set_drag.set(CompDrag::Slider);
+			move_slider(ev.client_x() as f64);
+		} else {
+			set_drag.set(CompDrag::Pan {
+				sx: ev.client_x() as f64,
+				sy: ev.client_y() as f64,
+				spx: pan_x.get(),
+				spy: pan_y.get(),
+			});
+		}
+
+		if let Some(n) = vp.get() {
+			let _ = n.set_pointer_capture(ev.pointer_id());
+		}
+	};
+
+	let on_move = move |ev: web_sys::PointerEvent| match drag.get() {
+		CompDrag::None => {}
+		CompDrag::Slider => {
+			ev.prevent_default();
+			move_slider(ev.client_x() as f64);
+		}
+		CompDrag::Pan { sx, sy, spx, spy } => {
+			ev.prevent_default();
+			set_pan_x.set(spx + ev.client_x() as f64 - sx);
+			set_pan_y.set(spy + ev.client_y() as f64 - sy);
+		}
+	};
+
+	let on_up = move |_: web_sys::PointerEvent| {
+		set_drag.set(CompDrag::None);
+	};
+
+	let on_dblclick = move |_: web_sys::MouseEvent| {
+		set_zoom.set(1.0);
+		set_pan_x.set(0.0);
+		set_pan_y.set(0.0);
+	};
+
+	// Shared transform applied to both image layers
+	let tf = move || {
+		format!(
+			"transform-origin: 0 0; transform: translate({}px,{}px) scale({});",
+			pan_x.get(),
+			pan_y.get(),
+			zoom.get()
+		)
+	};
+
+	let cursor = move || match drag.get() {
+		CompDrag::Slider => "col-resize",
+		CompDrag::Pan { .. } => "grabbing",
+		_ if zoom.get() > 1.01 => "grab",
+		_ => "col-resize",
+	};
+
+	view! {
+		<div class="flex flex-col gap-2">
+			<div
+				node_ref=vp
+				class="relative select-none rounded overflow-hidden"
+				style=move || format!(
+					"border: 1px solid var(--border-default); cursor: {}; height: 500px; background: #111;",
+					cursor()
+				)
+				on:pointerdown=on_down
+				on:pointermove=on_move
+				on:pointerup=on_up
+				on:dblclick=on_dblclick
+			>
+				// ── After layer (full viewport) ──
+				<div class="absolute inset-0 overflow-hidden">
+					<div class="w-full h-full" style=move || tf()>
+						<img
+							src=move || after.get()
+							draggable="false"
+							class="w-full h-full"
+							style="object-fit: contain; pointer-events: none;"
+						/>
+					</div>
+				</div>
+
+				// ── Before layer (clipped at slider position) ──
+				<div
+					class="absolute top-0 left-0 bottom-0 overflow-hidden"
+					style=move || format!("width: {}%;", pos.get())
+				>
+					// Inner div spans full viewport width so the image
+					// aligns exactly with the after layer
+					<div
+						class="h-full"
+						style=move || format!(
+							"width: {}%; {}",
+							10000.0 / pos.get().max(0.5),
+							tf()
+						)
+					>
+						<img
+							src=move || before.get()
+							draggable="false"
+							class="w-full h-full"
+							style="object-fit: contain; pointer-events: none;"
+						/>
+					</div>
+				</div>
+
+				// ── Slider line ──
+				<div
+					class="absolute top-0 bottom-0 pointer-events-none"
+					style=move || format!(
+						"left: {}%; transform: translateX(-50%); width: 2px; background: white; box-shadow: 0 0 8px rgba(0,0,0,0.6);",
+						pos.get()
+					)
+				/>
+
+				// ── Slider handle ──
+				<div
+					class="absolute pointer-events-none"
+					style=move || format!(
+						"left: {}%; top: 50%; transform: translate(-50%, -50%);",
+						pos.get()
+					)
+				>
+					<div
+						class="flex items-center justify-center rounded-full"
+						style="width: 36px; height: 36px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.4);"
+					>
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+							<path d="M5 3L1 8L5 13" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+							<path d="M11 3L15 8L11 13" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+					</div>
+				</div>
+
+				// ── Labels ──
+				<div
+					class="absolute top-3 left-3 text-xs font-medium px-2 py-1 rounded pointer-events-none"
+					style="background: rgba(0,0,0,0.65); color: white; backdrop-filter: blur(4px);"
+				>{bl}</div>
+				<div
+					class="absolute top-3 right-3 text-xs font-medium px-2 py-1 rounded pointer-events-none"
+					style="background: rgba(0,0,0,0.65); color: white; backdrop-filter: blur(4px);"
+				>{al}</div>
+
+				// ── Zoom badge (click to reset) ──
+				<Show when=move || { zoom.get() > 1.01 }>
+					<button
+						class="absolute bottom-3 right-3 text-xs font-mono px-2 py-1 rounded"
+						style="background: rgba(0,0,0,0.65); color: white; border: 1px solid rgba(255,255,255,0.15); cursor: pointer; backdrop-filter: blur(4px);"
+						on:click=move |_| {
+							set_zoom.set(1.0);
+							set_pan_x.set(0.0);
+							set_pan_y.set(0.0);
+						}
+						title="Reset zoom"
+					>
+						{move || format!("{}%", (zoom.get() * 100.0).round() as u32)}
+						" ×"
+					</button>
+				</Show>
+			</div>
+
+			<p class="text-xs" style="color: var(--fg-muted);">
+				"Drag slider to compare · Scroll to zoom · Drag to pan when zoomed · Double-click to reset"
+			</p>
+		</div>
+	}
+}

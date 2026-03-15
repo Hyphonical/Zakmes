@@ -38,6 +38,19 @@
 	<!-- Styles -->
 	<link data-trunk rel="css" href="style/output.css" />
 
+	<!-- Background Removal -->
+	<script type="module">
+		import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1/+esm';
+		window.__bgRemoval = async (blob, model, progressCb) => {
+			const result = await removeBackground(blob, {
+				model: model,
+				output: { format: 'image/png', type: 'foreground' },
+				progress: progressCb || (() => {}),
+			});
+			return URL.createObjectURL(result);
+		};
+	</script>
+
 	<!-- WASM, Trunk, and Static Assets -->
 	<link data-trunk rel="rust" data-wasm-opt="z" data-wasm-opt-params="--enable-bulk-memory" />
 	<link data-trunk rel="copy-file" href="manifest.json" />
