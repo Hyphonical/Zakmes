@@ -1,4 +1,5 @@
 use crate::registry::*;
+use crate::toast::{ToastContainer, provide_toaster};
 use leptos::prelude::*;
 use leptos_icons::Icon;
 use leptos_router::components::*;
@@ -7,6 +8,7 @@ use leptos_router::path;
 
 #[component]
 pub fn App() -> impl IntoView {
+	provide_toaster();
 	view! {
 		<Router>
 			<div class="min-h-screen flex flex-col">
@@ -60,6 +62,7 @@ pub fn App() -> impl IntoView {
 				<Footer />
 			</div>
 		</Router>
+		<ToastContainer/>
 	}
 }
 

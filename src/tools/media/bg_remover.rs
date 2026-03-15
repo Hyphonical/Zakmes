@@ -121,7 +121,7 @@ pub fn BgRemover() -> impl IntoView {
 
 	let on_file = Callback::new(move |(name, bytes): (String, Vec<u8>)| {
 		let mime = util::guess_mime(&name);
-		if let Ok(url) = util::blob_url(&bytes, &mime) {
+		if let Ok(url) = util::blob_url(&bytes, mime) {
 			set_input_url.set(Some(url));
 		}
 		set_input_data.set(Some((Arc::new(bytes), mime.to_string())));

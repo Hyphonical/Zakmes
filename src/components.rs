@@ -1,4 +1,5 @@
 use crate::registry::ToolMeta;
+use crate::toast::use_toast;
 use leptos::ev::{DragEvent, Event};
 use leptos::prelude::*;
 use leptos_icons::Icon;
@@ -97,10 +98,13 @@ pub fn CopyButton(value: Signal<String>) -> impl IntoView {
 	let (copied, set_copied) = signal(false);
 
 	let on_click = move |_| {
+		let toast = use_toast();
 		if let Some(window) = web_sys::window() {
 			let text = value.get();
 			let _ = window.navigator().clipboard().write_text(&text);
 		}
+
+		toast.success("Copied to clipboard");
 
 		set_copied.set(true);
 		wasm_bindgen_futures::spawn_local(async move {

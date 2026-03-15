@@ -1,6 +1,7 @@
 use crate::components::*;
 use crate::hooks::use_tool_state;
 use crate::registry::*;
+use crate::toast::use_toast;
 use crate::util;
 use leptos::prelude::*;
 use leptos_icons::Icon;
@@ -117,6 +118,7 @@ pub fn ImageConverter() -> impl IntoView {
 	});
 
 	let do_convert = move |_| {
+		let toast = use_toast();
 		let Some((_, bytes)) = file_data.get() else {
 			return;
 		};
@@ -126,13 +128,21 @@ pub fn ImageConverter() -> impl IntoView {
 
 		let fmt = target_fmt.get();
 		match convert_image(&bytes, &fmt) {
-			Ok(out) => set_output.set(Some((out, fmt))),
-			Err(e) => set_error_msg.set(e),
+			Ok(out) => {
+				let size = util::format_bytes(out.len());
+				set_output.set(Some((out, fmt.clone())));
+				toast.success(format!("Converted to {} ({})", fmt.to_uppercase(), size));
+			}
+			Err(e) => {
+				toast.error(format!("Conversion failed: {e}"));
+				set_error_msg.set(e);
+			}
 		}
 		set_is_converting.set(false);
 	};
 
 	let do_download = move |_| {
+		let toast = use_toast();
 		let Some((ref out_bytes, ref fmt)) = output.get() else {
 			return;
 		};
@@ -143,6 +153,7 @@ pub fn ImageConverter() -> impl IntoView {
 		let base = name.rsplit_once('.').map(|(n, _)| n).unwrap_or(name);
 		let filename = format!("{base}.{fmt}");
 		util::trigger_download(out_bytes, &filename, mime_for(fmt));
+		toast.info(format!("Downloading {filename}"));
 	};
 
 	let seg_options: Vec<(&str, &str)> = FORMATS.iter().map(|(k, l, _)| (*k, *l)).collect();
@@ -220,7 +231,7 @@ pub fn ImageConverter() -> impl IntoView {
 							when=move || output.get().is_some()
 							fallback=|| view! {
 								<div class="flex items-center justify-center text-sm"
-									 style="height: 16rem; color: var(--fg-muted);">
+									style="height: 16rem; color: var(--fg-muted);">
 									"Converted image will appear here"
 								</div>
 							}
@@ -240,7 +251,7 @@ pub fn ImageConverter() -> impl IntoView {
 								};
 								Some(view! {
 									<div class="flex items-center justify-between text-xs px-3 py-2 rounded"
-										 style="background: var(--page-bg-subtle); border: 1px solid var(--border-default);">
+										style="background: var(--page-bg-subtle); border: 1px solid var(--border-default);">
 										<span style="color: var(--fg-muted);">
 											{util::format_bytes(in_size)} " → " {util::format_bytes(out_size)}
 										</span>
@@ -251,13 +262,15 @@ pub fn ImageConverter() -> impl IntoView {
 								})
 							}}
 
-							<button
-								class="btn-base btn-primary w-full justify-center"
-								on:click=do_download
-							>
-								<Icon icon=icondata::LuDownload width="16" height="16"/>
-								"Download"
-							</button>
+							<div class="flex gap-2">
+								<button
+									class="btn-base btn-primary flex-1 justify-center"
+									on:click=do_download
+								>
+									<Icon icon=icondata::LuDownload width="16" height="16"/>
+									"Download"
+								</button>
+							</div>
 						</Show>
 					</div>
 				</div>

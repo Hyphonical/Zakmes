@@ -2,6 +2,7 @@ mod app;
 mod components;
 mod hooks;
 mod registry;
+mod toast;
 mod tools;
 mod util;
 
