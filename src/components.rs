@@ -568,7 +568,7 @@ pub fn ImageCompare(
 			>
 				// ── After layer (full viewport) ──
 				<div class="absolute inset-0 overflow-hidden">
-					<div class="w-full h-full" style=tf()>
+					<div class="w-full h-full" style=move || tf()>
 						<img
 							src=move || after.get()
 							draggable="false"
@@ -662,5 +662,22 @@ pub fn ImageCompare(
 				"Drag slider to compare · Scroll to zoom · Drag to pan when zoomed · Double-click to reset"
 			</p>
 		</div>
+	}
+}
+
+#[component]
+pub fn Toggle(
+	#[prop(into)] checked: Signal<bool>,
+	set_checked: WriteSignal<bool>,
+) -> impl IntoView {
+	view! {
+		<button
+			class="toggle-track"
+			role="switch"
+			aria-checked=move || if checked.get() { "true" } else { "false" }
+			on:click=move |_| set_checked.set(!checked.get())
+		>
+			<span class="toggle-knob" />
+		</button>
 	}
 }

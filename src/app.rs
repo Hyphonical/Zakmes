@@ -1,4 +1,7 @@
+use crate::components::Toggle;
 use crate::registry::*;
+use crate::settings::{provide_settings, use_settings};
+use crate::toast::use_toast;
 use crate::toast::{ToastContainer, provide_toaster};
 use leptos::prelude::*;
 use leptos_icons::Icon;
@@ -9,6 +12,7 @@ use leptos_router::path;
 #[component]
 pub fn App() -> impl IntoView {
 	provide_toaster();
+	provide_settings();
 	view! {
 		<Router>
 			<div class="min-h-screen flex flex-col">
@@ -62,7 +66,7 @@ pub fn App() -> impl IntoView {
 				<Footer />
 			</div>
 		</Router>
-		<ToastContainer/>
+		<ToastContainer />
 	}
 }
 
@@ -71,7 +75,7 @@ pub fn App() -> impl IntoView {
 struct ThemeOption {
 	key: &'static str,
 	label: &'static str,
-	swatch: &'static str, // CSS color for the preview dot
+	swatch: &'static str,
 }
 
 const THEMES: &[ThemeOption] = &[
@@ -123,7 +127,6 @@ const THEMES: &[ThemeOption] = &[
 ];
 
 fn get_initial_theme() -> String {
-	// 1. Check localStorage
 	if let Some(stored) = web_sys::window()
 		.and_then(|w| w.local_storage().ok().flatten())
 		.and_then(|s| s.get_item("theme").ok().flatten())
@@ -131,7 +134,6 @@ fn get_initial_theme() -> String {
 		return stored;
 	}
 
-	// 2. Check system preference via JS eval (avoids extra web-sys features)
 	let prefers_dark = js_sys::eval("window.matchMedia('(prefers-color-scheme: dark)').matches")
 		.ok()
 		.and_then(|v| v.as_bool())
@@ -170,19 +172,9 @@ fn apply_theme(theme: &str) {
 fn Nav() -> impl IntoView {
 	let initial = get_initial_theme();
 	apply_theme(&initial);
+	let (settings_open, set_settings_open) = signal(false);
 	let (theme, set_theme) = signal(initial);
 	let (menu_open, set_menu_open) = signal(false);
-
-	// Close menu when clicking outside
-	let menu_ref = NodeRef::<leptos::html::Div>::new();
-
-	// Global click listener to close dropdown
-	Effect::new(move |_| {
-		if menu_open.get() {
-			// We use a small trick: listen for the next click anywhere
-			// If it's outside the dropdown, close it
-		}
-	});
 
 	let select_theme = move |key: &'static str| {
 		apply_theme(key);
@@ -190,10 +182,9 @@ fn Nav() -> impl IntoView {
 		set_menu_open.set(false);
 	};
 
-	// Get the icon for the current theme
 	let theme_icon = move || match theme.get().as_str() {
 		"dark" | "oled" => icondata::OcMoonSm,
-		"nord" | "catppuccin" | "dracula" => icondata::OcPaintbrushSm,
+		"nord" | "catppuccin" | "dracula" | "tokyonight" | "gruvbox" => icondata::OcPaintbrushSm,
 		"sepia" => icondata::OcSunSm,
 		_ => icondata::OcSunSm,
 	};
@@ -212,9 +203,99 @@ fn Nav() -> impl IntoView {
 				<span>"Zakmes"</span>
 			</a>
 			<div class="flex items-center gap-1">
+				// ── Settings dropdown ──
+				<div class="theme-dropdown">
+					<button
+						class="btn-base btn-invisible"
+						title="Settings"
+						on:click=move |_| set_settings_open.update(|v| *v = !*v)
+					>
+						<Icon icon=icondata::OcGearSm />
+					</button>
+					{move || {
+						settings_open.get().then(|| {
+							let settings = use_settings();
+							let toast = use_toast();
+							let (font_r, font_w) = settings.code_font_size;
+							let (auto_r, auto_w) = settings.auto_copy;
+							let (wrap_r, wrap_w) = settings.wrap_lines;
+
+							view! {
+								<div
+									class="fixed inset-0"
+									style="z-index: 99;"
+									on:mousedown=move |_| set_settings_open.set(false)
+								/>
+								<div class="settings-menu" style="z-index: 100;">
+									// ── Font size ──
+									<div>
+										<div class="text-xs font-medium mb-2" style="color: var(--fg-muted);">
+											"Code font size"
+										</div>
+										<div class="flex gap-1">
+											{[12u32, 13, 14, 16].into_iter().map(|size| {
+												view! {
+													<button
+														class=move || if font_r.get() == size {
+															"btn-base btn-sm btn-primary"
+														} else {
+															"btn-base btn-sm btn-default"
+														}
+														on:click=move |_| font_w.set(size)
+													>
+														{size.to_string()}
+													</button>
+												}
+											}).collect::<Vec<_>>()}
+										</div>
+									</div>
+
+									<div class="settings-divider" />
+
+									// ── Toggles ──
+									<div class="settings-row">
+										<span>"Auto-copy on generate"</span>
+										<Toggle
+											checked=Signal::derive(move || auto_r.get())
+											set_checked=auto_w
+										/>
+									</div>
+									<div class="settings-row">
+										<span>"Wrap long lines"</span>
+										<Toggle
+											checked=Signal::derive(move || wrap_r.get())
+											set_checked=wrap_w
+										/>
+									</div>
+
+									<div class="settings-divider" />
+
+									// ── Clear data ──
+									<button
+										class="btn-base btn-sm w-full"
+										style="color: var(--danger-fg); border-color: var(--danger-fg);"
+										on:click=move |_| {
+											if let Some(s) = web_sys::window()
+												.and_then(|w| w.local_storage().ok().flatten())
+											{
+												let _ = s.clear();
+												toast.info("All data cleared — reloading");
+												if let Some(w) = web_sys::window() {
+													let _ = w.location().reload();
+												}
+											}
+										}
+									>
+										"Clear all data"
+									</button>
+								</div>
+							}
+						})
+					}}
+				</div>
 
 				// ── Theme dropdown ──
-				<div class="theme-dropdown" node_ref=menu_ref>
+				<div class="theme-dropdown">
 					<button
 						class="btn-base btn-invisible"
 						title="Change theme"
@@ -223,55 +304,44 @@ fn Nav() -> impl IntoView {
 						<Icon icon=Signal::derive(theme_icon) />
 					</button>
 					{move || {
-						if menu_open.get() {
-							view! {
-								<div class="theme-menu">
-									{THEMES
-										.iter()
-										.map(|t| {
-											let key = t.key;
-											let is_active = move || theme.get() == key;
-											view! {
-												<button
-													class=move || {
-														if is_active() {
-															"theme-menu-item active"
-														} else {
-															"theme-menu-item"
-														}
-													}
-													on:click=move |_| select_theme(key)
-												>
-													<span
-														class="theme-swatch"
-														style=format!(
-															"background: {};",
-															t.swatch,
-														)
-													/>
-													{t.label}
-													{move || {
-														if is_active() {
-															view! {
-																<span style="margin-left: auto; color: var(--accent-fg);">
-																	<Icon icon=icondata::OcCheckSm />
-																</span>
-															}
-															.into_any()
-														} else {
-															view! { <span /> }.into_any()
-														}
-													}}
-												</button>
-											}
-										})
-										.collect::<Vec<_>>()}
-								</div>
-							}
-							.into_any()
-						} else {
-							view! { <span /> }.into_any()
-						}
+						menu_open.get().then(|| view! {
+							// Invisible overlay catches outside clicks
+							<div
+								class="fixed inset-0"
+								style="z-index: 99;"
+								on:mousedown=move |_| set_menu_open.set(false)
+							/>
+							<div class="theme-menu" style="z-index: 100;">
+								{THEMES
+									.iter()
+									.map(|t| {
+										let key = t.key;
+										let is_active = move || theme.get() == key;
+										view! {
+											<button
+												class=move || if is_active() {
+													"theme-menu-item active"
+												} else {
+													"theme-menu-item"
+												}
+												on:click=move |_| select_theme(key)
+											>
+												<span
+													class="theme-swatch"
+													style=format!("background: {};", t.swatch)
+												/>
+												{t.label}
+												{move || is_active().then(|| view! {
+													<span style="margin-left: auto; color: var(--accent-fg);">
+														<Icon icon=icondata::OcCheckSm />
+													</span>
+												})}
+											</button>
+										}
+									})
+									.collect::<Vec<_>>()}
+							</div>
+						})
 					}}
 				</div>
 
@@ -294,18 +364,22 @@ fn Nav() -> impl IntoView {
 #[component]
 fn HomePage() -> impl IntoView {
 	let tool_count = all_tools().len();
+	let cat_count = Category::all().len();
 
 	view! {
 		<div>
 			// ── Hero ──
-			<div class="mb-10">
-				<h2 class="text-3xl font-bold mb-2">"Zakmes"</h2>
+			<div class="hero mb-10">
+				<h2 class="text-3xl font-bold mb-2">
+					<span class="hero-accent">"Zakmes"</span>
+				</h2>
 				<p class="text-lg mb-4" style="color: var(--fg-muted);">
 					"A free, open-source toolkit with "
-					<strong style="color: var(--fg-default);">
-						{tool_count.to_string()}
-					</strong>
-					" tools that run entirely in your browser."
+					<span
+						class="tool-counter"
+						style=format!("--tool-count: {tool_count}")
+					/>
+					{format!(" tools across {cat_count} categories — runs entirely in your browser.")}
 				</p>
 				<div class="flex flex-wrap gap-2 mb-6">
 					<span class="hero-feature">
@@ -355,15 +429,22 @@ fn CategoryPage() -> impl IntoView {
 #[component]
 fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView {
 	let (query, set_query) = signal(String::new());
+	let (active_cat, set_active_cat) = signal::<Option<Category>>(None);
+
+	let show_pills = category_filter.is_none();
 
 	let filtered = move || {
 		let q = query.get().to_lowercase();
+		let cat = if category_filter.is_some() {
+			category_filter
+		} else {
+			active_cat.get()
+		};
 		let mut tools = all_tools();
 
-		if let Some(cat) = category_filter {
-			tools.retain(|t| t.category == cat);
+		if let Some(c) = cat {
+			tools.retain(|t| t.category == c);
 		}
-
 		if !q.is_empty() {
 			tools.retain(|t| {
 				t.name.to_lowercase().contains(&q)
@@ -374,130 +455,187 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 		tools
 	};
 
-	let categories_to_show = match category_filter {
-		Some(cat) => vec![cat],
-		None => Category::all().to_vec(),
+	let categories_to_show = move || -> Vec<Category> {
+		match category_filter.or(active_cat.get()) {
+			Some(cat) => vec![cat],
+			None => Category::all().to_vec(),
+		}
 	};
 
 	view! {
 		<div>
-			{if category_filter.is_some() {
-				let cat = category_filter.unwrap();
-				Some(view! {
-					<div class="mb-8">
-						<div class="mb-2">
-							<a
-								href="/"
-								class="text-sm no-underline hover:underline"
-								style="color: var(--accent-fg);"
-							>
-								"\u{2190} All tools"
-							</a>
-						</div>
-						<h2 class="text-2xl font-bold mb-1">
-							{format!("{} Tools", cat.label())}
-						</h2>
-						<p class="text-base" style="color: var(--fg-muted);">
-							{format!(
-								"Free {} utilities that run entirely in your browser.",
-								cat.label().to_lowercase(),
-							)}
-						</p>
+			{category_filter.map(|cat| view! {
+				<div class="mb-8">
+					<div class="mb-2">
+						<a
+							href="/"
+							class="text-sm no-underline hover:underline"
+							style="color: var(--accent-fg);"
+						>
+							"\u{2190} All tools"
+						</a>
 					</div>
-				})
-			} else {
-				None
-			}}
+					<h2 class="text-2xl font-bold mb-1">
+						{format!("{} Tools", cat.label())}
+					</h2>
+					<p class="text-base" style="color: var(--fg-muted);">
+						{format!(
+							"Free {} utilities that run entirely in your browser.",
+							cat.label().to_lowercase(),
+						)}
+					</p>
+				</div>
+			})}
 
-			<div class="mb-6">
+			// ── Search ──
+			<div class="search-wrapper mb-4">
+				<span class="search-icon">
+					<Icon icon=icondata::OcSearchSm />
+				</span>
 				<input
-					class="input-primer"
+					class="input-primer search-input"
 					type="text"
 					placeholder="Search tools..."
-					style="max-width: 400px;"
 					prop:value=move || query.get()
 					on:input=move |ev| set_query.set(event_target_value(&ev))
 				/>
 			</div>
 
+			// ── Category pills (homepage only) ──
+			{show_pills.then(|| {
+				let all_cats = Category::all();
+				view! {
+					<div class="flex flex-wrap gap-2 mb-6">
+						<button
+							class=move || if active_cat.get().is_none() {
+								"category-pill active"
+							} else {
+								"category-pill"
+							}
+							on:click=move |_| set_active_cat.set(None)
+						>
+							"All"
+						</button>
+						{all_cats
+							.iter()
+							.map(|cat| {
+								let cat = *cat;
+								view! {
+									<button
+										class=move || if active_cat.get() == Some(cat) {
+											"category-pill active"
+										} else {
+											"category-pill"
+										}
+										on:click=move |_| set_active_cat.set(Some(cat))
+									>
+										{cat.label()}
+									</button>
+								}
+							})
+							.collect::<Vec<_>>()}
+					</div>
+				}
+			})}
+
+			// ── Tool grid ──
 			{move || {
 				let tools = filtered();
-				categories_to_show
-					.iter()
-					.filter_map(|cat| {
-						let cat_tools: Vec<_> = tools
+
+				if tools.is_empty() {
+					return view! {
+						<div class="text-center py-16" style="color: var(--fg-muted);">
+							<span class="inline-block mb-3" style="opacity: 0.5;">
+								<Icon icon=icondata::OcSearchSm width="32" height="32" />
+							</span>
+							<p class="text-base font-medium">"No tools found"</p>
+							<p class="text-sm mt-1">"Try a different search term or category"</p>
+						</div>
+					}.into_any();
+				}
+
+				let cats = categories_to_show();
+				view! {
+					<div>
+						{cats
 							.iter()
-							.filter(|t| t.category == *cat)
-							.copied()
-							.collect();
+							.filter_map(|cat| {
+								let cat_tools: Vec<_> = tools
+									.iter()
+									.filter(|t| t.category == *cat)
+									.copied()
+									.collect();
 
-						if cat_tools.is_empty() {
-							return None;
-						}
+								if cat_tools.is_empty() {
+									return None;
+								}
 
-						let count = cat_tools.len();
+								let count = cat_tools.len();
 
-						Some(view! {
-							<div class="mb-8">
-								{if category_filter.is_none() {
-									Some(view! {
-										<div
-											class="flex items-center gap-2 mb-3 pb-2"
-											style="border-bottom: 1px solid var(--border-default);"
-										>
-											<a
-												href=format!("/{}", cat.slug())
-												class="text-base font-semibold no-underline hover:underline"
-												style="color: var(--fg-default);"
+								Some(view! {
+									<div class="mb-8">
+										{(category_filter.is_none()).then(|| view! {
+											<div
+												class="flex items-center gap-2 mb-3 pb-2"
+												style="border-bottom: 1px solid var(--border-default);"
 											>
-												{cat.label()}
-											</a>
-											<span class="badge">
-												{count.to_string()}
-											</span>
-										</div>
-									})
-								} else {
-									None
-								}}
-
-								<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-									{cat_tools
-										.into_iter()
-										.map(|tool| {
-											view! {
-												<a href={tool.path()} class="tool-card">
-													<div class="flex items-start gap-3">
-														<span
-															class="mt-0.5"
-															style="color: var(--fg-muted);"
-														>
-															<Icon icon=tool.icon />
-														</span>
-														<div>
-															<div
-																class="font-semibold text-sm"
-																style="color: var(--accent-fg);"
-															>
-																{tool.name}
-															</div>
-															<div
-																class="text-xs mt-1 leading-relaxed"
-																style="color: var(--fg-muted);"
-															>
-																{tool.description}
-															</div>
-														</div>
-													</div>
+												<a
+													href=format!("/{}", cat.slug())
+													class="text-base font-semibold no-underline hover:underline"
+													style="color: var(--fg-default);"
+												>
+													{cat.label()}
 												</a>
-											}
-										})
-										.collect::<Vec<_>>()}
-								</div>
-							</div>
-						})
-					})
-					.collect::<Vec<_>>()
+												<span class="badge">
+													{count.to_string()}
+												</span>
+											</div>
+										})}
+
+										<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+											{cat_tools
+												.into_iter()
+												.enumerate()
+												.map(|(i, tool)| {
+													view! {
+														<a
+															href={tool.path()}
+															class="tool-card"
+															style=format!("--i: {i}")
+														>
+															<div class="flex items-start gap-3">
+																<span
+																	class="mt-0.5"
+																	style="color: var(--fg-muted);"
+																>
+																	<Icon icon=tool.icon />
+																</span>
+																<div>
+																	<div
+																		class="font-semibold text-sm"
+																		style="color: var(--accent-fg);"
+																	>
+																		{tool.name}
+																	</div>
+																	<div
+																		class="text-xs mt-1 leading-relaxed"
+																		style="color: var(--fg-muted);"
+																	>
+																		{tool.description}
+																	</div>
+																</div>
+															</div>
+														</a>
+													}
+												})
+												.collect::<Vec<_>>()}
+										</div>
+									</div>
+								})
+							})
+							.collect::<Vec<_>>()}
+					</div>
+				}.into_any()
 			}}
 		</div>
 	}
@@ -522,7 +660,7 @@ fn Footer() -> impl IntoView {
 			class="py-6 text-center text-sm"
 			style="color: var(--fg-muted); border-top: 1px solid var(--border-default);"
 		>
-			"Built with Rust & WebAssembly. "
+			"Built with Rust & WebAssembly \u{2022} "
 			<a
 				href="https://github.com/Hyphonical/Zakmes"
 				target="_blank"
@@ -530,7 +668,7 @@ fn Footer() -> impl IntoView {
 				class="no-underline hover:underline"
 				style="color: var(--accent-fg);"
 			>
-				"View source on GitHub"
+				"Source on GitHub"
 			</a>
 		</footer>
 	}

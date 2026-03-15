@@ -4,7 +4,6 @@ use leptos_icons::Icon;
 use crate::components::{CopyButton, InputPanel, OutputPanel, SegmentedControl, ToolLayout};
 use crate::hooks::use_tool_state;
 use crate::registry::{Category, ToolMeta};
-use crate::toast::use_toast;
 
 // ── Metadata ───────────────────────────────────────────
 

@@ -4,7 +4,6 @@ use leptos::prelude::*;
 use crate::components::{InputPanel, ToolLayout, ValueRow};
 use crate::hooks::use_tool_state;
 use crate::registry::{Category, ToolMeta};
-use crate::toast::use_toast;
 
 // ── Metadata ───────────────────────────────────────────
 

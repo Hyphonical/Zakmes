@@ -1,4 +1,4 @@
-use comrak::{markdown_to_html, Options};
+use comrak::{Options, markdown_to_html};
 use leptos::prelude::*;
 
 use crate::components::*;
@@ -53,49 +53,11 @@ pub fn render_markdown(input: &str) -> String {
 
 // ── UI Component ─────────────────────────────────────────
 
-const EXAMPLE: &str = r#"## Hello, Zakmes!
-
-This is a **Markdown preview** with full *GFM* support.
-
-### Features
-
-- [x] Tables
-- [x] ~~Strikethrough~~
-- [x] Task lists
-- [x] Autolinks: https://github.com
-- [x] Footnotes[^1]
-- [ ] LaTeX (not yet!)
-
-### Table
-
-| Tool | Category | Status |
-|------|----------|--------|
-| Markdown Preview | Text | Done |
-| Image Optimizer | Media | Done |
-| Docker Compose | DevOps | Done |
-
-### Code
-
-```rust
-fn main() {
-    println!("Hello from Zakmes!");
-}
-```
-
-> Zakmes, your all-in-one toolbox for developers and makers.
-
-[^1]: Footnotes work too!
-"#;
-
 #[component]
 pub fn MarkdownPreview() -> impl IntoView {
 	let (input, set_input) = signal(String::new());
 
 	let html = Memo::new(move |_| render_markdown(&input.get()));
-
-	let load_example = move |_| {
-		set_input.set(EXAMPLE.to_string());
-	};
 
 	let output_signal = Signal::derive(move || html.get());
 
@@ -109,12 +71,6 @@ pub fn MarkdownPreview() -> impl IntoView {
 						<div class="panel-header">
 							<span>"Markdown"</span>
 							<div class="flex gap-1">
-								<button
-									class="btn-base btn-default btn-sm"
-									on:click=load_example
-								>
-									"Example"
-								</button>
 								<button
 									class="btn-base btn-invisible btn-sm"
 									on:click=move |_| set_input.set(String::new())
