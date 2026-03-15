@@ -42,22 +42,21 @@ where
 			}
 
 			// B. Update URL Query String (only if string is relatively short to avoid browser limits)
-			if val_str.len() < 2000 {
-				if let Ok(location) = window.location().search() {
-					if let Ok(params) = web_sys::UrlSearchParams::new_with_str(&location) {
-						params.set(key, &val_str);
-						let new_search = params.to_string().as_string().unwrap_or_default();
-						let new_url = format!("?{}", new_search);
+			if val_str.len() < 2000
+				&& let Ok(location) = window.location().search()
+				&& let Ok(params) = web_sys::UrlSearchParams::new_with_str(&location)
+			{
+				params.set(key, &val_str);
+				let new_search = params.to_string().as_string().unwrap_or_default();
+				let new_url = format!("?{}", new_search);
 
-						// Use replace_state so we don't break the user's "Back" button!
-						if let Ok(history) = window.history() {
-							let _ = history.replace_state_with_url(
-								&wasm_bindgen::JsValue::NULL,
-								"",
-								Some(&new_url),
-							);
-						}
-					}
+				// Use replace_state so we don't break the user's "Back" button!
+				if let Ok(history) = window.history() {
+					let _ = history.replace_state_with_url(
+						&wasm_bindgen::JsValue::NULL,
+						"",
+						Some(&new_url),
+					);
 				}
 			}
 		}

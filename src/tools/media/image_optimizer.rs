@@ -4,10 +4,10 @@ use std::sync::Arc;
 use image::ImageEncoder;
 use leptos::prelude::*;
 use leptos_icons::Icon;
-use wasm_bindgen::JsCast;
 
 use crate::components::*;
 use crate::registry::*;
+use crate::util;
 
 // ── Metadata ───────────────────────────────────────────
 
@@ -196,53 +196,6 @@ fn encode_webp(img: &image::DynamicImage) -> Result<Vec<u8>, String> {
 	Ok(cursor.into_inner())
 }
 
-pub fn format_bytes(n: usize) -> String {
-	const KB: f64 = 1024.0;
-	const MB: f64 = 1024.0 * 1024.0;
-
-	let n = n as f64;
-	if n >= MB {
-		format!("{:.2} MB", n / MB)
-	} else if n >= KB {
-		format!("{:.1} KB", n / KB)
-	} else {
-		format!("{n:.0} B")
-	}
-}
-
-// ── Utility functions ───────────────────────────────────
-
-fn create_blob_url(bytes: &[u8], mime: &str) -> Option<String> {
-	let uint8 = js_sys::Uint8Array::from(bytes);
-	let parts = js_sys::Array::new();
-	parts.push(&uint8);
-	let opts = web_sys::BlobPropertyBag::new();
-	opts.set_type(mime);
-	let blob = web_sys::Blob::new_with_u8_array_sequence_and_options(&parts, &opts).ok()?;
-	web_sys::Url::create_object_url_with_blob(&blob).ok()
-}
-
-fn trigger_download(bytes: &[u8], mime: &str, filename: &str) {
-	let Some(window) = web_sys::window() else {
-		return;
-	};
-	let Some(document) = window.document() else {
-		return;
-	};
-	let Some(url) = create_blob_url(bytes, mime) else {
-		return;
-	};
-
-	if let Ok(a) = document.create_element("a") {
-		let _ = a.set_attribute("href", &url);
-		let _ = a.set_attribute("download", filename);
-		if let Ok(el) = a.dyn_into::<web_sys::HtmlElement>() {
-			el.click();
-		}
-	}
-	let _ = web_sys::Url::revoke_object_url(&url);
-}
-
 // ── UI Component ─────────────────────────────────────
 
 const FORMAT_OPTIONS: &[(&str, &str)] = &[
@@ -306,7 +259,7 @@ pub fn ImageOptimizer() -> impl IntoView {
 		let fmt = detect_format(&bytes).unwrap_or(ResolvedFormat::Png);
 		set_orig_fmt_key.set(fmt.ext().to_string());
 
-		if let Some(url) = create_blob_url(&bytes, fmt.mime()) {
+		if let Some(url) = util::blob_url(&bytes, fmt.mime()).ok() {
 			// Revoke previous original URL
 			let old = orig_url.get_untracked();
 			if !old.is_empty() {
@@ -356,7 +309,7 @@ pub fn ImageOptimizer() -> impl IntoView {
 					let _ = web_sys::Url::revoke_object_url(&old);
 				}
 
-				if let Some(url) = create_blob_url(&bytes, &mime) {
+				if let Some(url) = util::blob_url(&bytes, &mime).ok() {
 					set_out_url.set(url);
 				}
 
@@ -382,7 +335,7 @@ pub fn ImageOptimizer() -> impl IntoView {
 		let name = input_name.get();
 		let stem = name.rsplit_once('.').map(|(s, _)| s).unwrap_or(&name);
 		let filename = format!("{stem}_optimized.{ext}");
-		trigger_download(&bytes, &mime, &filename);
+		util::trigger_download(&bytes, &filename, &mime);
 	};
 
 	// ── Savings ──
@@ -546,7 +499,7 @@ pub fn ImageOptimizer() -> impl IntoView {
 											class="text-xs font-mono"
 											style="color: var(--fg-muted);"
 										>
-											{move || format_bytes(orig_size.get())}
+											{move || util::format_bytes(orig_size.get())}
 										</span>
 									</div>
 									<div
@@ -571,7 +524,7 @@ pub fn ImageOptimizer() -> impl IntoView {
 											{move || {
 												let s = out_size.get();
 												if s > 0 {
-													format_bytes(s)
+													util::format_bytes(s)
 												} else {
 													String::new()
 												}
@@ -623,8 +576,8 @@ pub fn ImageOptimizer() -> impl IntoView {
 											{move || {
 												format!(
 													"{} \u{2192} {}",
-													format_bytes(orig_size.get()),
-													format_bytes(out_size.get()),
+													util::format_bytes(orig_size.get()),
+													util::format_bytes(out_size.get()),
 												)
 											}}
 										</span>

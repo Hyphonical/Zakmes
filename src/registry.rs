@@ -105,6 +105,7 @@ pub fn all_tools() -> Vec<&'static ToolMeta> {
 		&crate::tools::media::image_converter::META,
 		&crate::tools::media::image_optimizer::META,
 		&crate::tools::media::bg_remover::META,
+		&crate::tools::media::image_resizer::META,
 		// Time
 		&crate::tools::time::timestamp_converter::META,
 		// DevOps

@@ -1,6 +1,7 @@
 use crate::components::*;
 use crate::hooks::use_tool_state;
 use crate::registry::*;
+use crate::util;
 use leptos::prelude::*;
 use leptos_icons::Icon;
 use std::sync::Arc;
@@ -57,23 +58,6 @@ extern "C" {
 
 // ── Helpers ────────────────────────────────────────────────────────
 
-fn guess_mime(filename: &str) -> String {
-	match filename
-		.rsplit('.')
-		.next()
-		.map(|e| e.to_lowercase())
-		.as_deref()
-	{
-		Some("png") => "image/png",
-		Some("jpg" | "jpeg") => "image/jpeg",
-		Some("webp") => "image/webp",
-		Some("bmp") => "image/bmp",
-		Some("gif") => "image/gif",
-		_ => "image/png",
-	}
-	.to_string()
-}
-
 fn bytes_to_blob(bytes: &[u8], mime: &str) -> Result<web_sys::Blob, String> {
 	let arr = js_sys::Uint8Array::new_with_length(bytes.len() as u32);
 	arr.copy_from(bytes);
@@ -86,11 +70,6 @@ fn bytes_to_blob(bytes: &[u8], mime: &str) -> Result<web_sys::Blob, String> {
 
 	web_sys::Blob::new_with_buffer_source_sequence_and_options(&parts, &opts)
 		.map_err(|e| format!("{e:?}"))
-}
-
-fn blob_url(bytes: &[u8], mime: &str) -> Result<String, String> {
-	let blob = bytes_to_blob(bytes, mime)?;
-	web_sys::Url::create_object_url_with_blob(&blob).map_err(|e| format!("{e:?}"))
 }
 
 // ── State ──────────────────────────────────────────────────────────
@@ -141,11 +120,11 @@ pub fn BgRemover() -> impl IntoView {
 	// ── File drop handler ──────────────────────────────────────────
 
 	let on_file = Callback::new(move |(name, bytes): (String, Vec<u8>)| {
-		let mime = guess_mime(&name);
-		if let Ok(url) = blob_url(&bytes, &mime) {
+		let mime = util::guess_mime(&name);
+		if let Ok(url) = util::blob_url(&bytes, &mime) {
 			set_input_url.set(Some(url));
 		}
-		set_input_data.set(Some((Arc::new(bytes), mime)));
+		set_input_data.set(Some((Arc::new(bytes), mime.to_string())));
 		set_output_url.set(None);
 		set_status.set(Status::Idle);
 	});

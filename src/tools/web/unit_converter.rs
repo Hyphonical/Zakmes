@@ -505,7 +505,7 @@ pub fn format_result(val: f64) -> String {
 		return "0".into();
 	}
 	let abs = val.abs();
-	if abs >= 1e12 || abs < 1e-6 {
+	if !(1e-6..1e12).contains(&abs) {
 		// Scientific notation for extreme values
 		format!("{:.6e}", val)
 	} else if (val - val.round()).abs() < 1e-10 {

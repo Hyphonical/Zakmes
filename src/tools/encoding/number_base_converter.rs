@@ -42,7 +42,7 @@ fn to_binary(n: u128) -> String {
 
 fn to_binary_grouped(n: u128) -> String {
 	let raw = format!("{:b}", n);
-	let padded = format!("{:0>width$}", raw, width = ((raw.len() + 3) / 4) * 4);
+	let padded = format!("{:0>width$}", raw, width = raw.len().div_ceil(4) * 4);
 	padded
 		.as_bytes()
 		.chunks(4)

@@ -227,26 +227,23 @@ pub fn FileDropZone(
 	};
 
 	let on_change = move |ev: Event| {
-		if let Some(target) = ev.target() {
-			if let Some(input) = target.dyn_ref::<web_sys::HtmlInputElement>() {
-				if let Some(files) = input.files() {
-					if let Some(file) = files.get(0) {
-						process_file(file);
-					}
-				}
-			}
+		if let Some(target) = ev.target()
+			&& let Some(input) = target.dyn_ref::<web_sys::HtmlInputElement>()
+			&& let Some(files) = input.files()
+			&& let Some(file) = files.get(0)
+		{
+			process_file(file);
 		}
 	};
 
 	let on_drop = move |ev: DragEvent| {
 		ev.prevent_default();
 		set_is_dragging.set(false);
-		if let Some(dt) = ev.data_transfer() {
-			if let Some(files) = dt.files() {
-				if let Some(file) = files.get(0) {
-					process_file(file);
-				}
-			}
+		if let Some(dt) = ev.data_transfer()
+			&& let Some(files) = dt.files()
+			&& let Some(file) = files.get(0)
+		{
+			process_file(file);
 		}
 	};
 
@@ -567,7 +564,7 @@ pub fn ImageCompare(
 			>
 				// ── After layer (full viewport) ──
 				<div class="absolute inset-0 overflow-hidden">
-					<div class="w-full h-full" style=move || tf()>
+					<div class="w-full h-full" style=tf()>
 						<img
 							src=move || after.get()
 							draggable="false"

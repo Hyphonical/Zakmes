@@ -758,16 +758,15 @@ fn svc_to_run(name: &str, s: &serde_json::Value) -> Result<String, String> {
 	}
 
 	// Deploy resources
-	if let Some(deploy) = s.get("deploy") {
-		if let Some(res) = deploy.get("resources") {
-			if let Some(limits) = res.get("limits") {
-				if let Some(mem) = limits.get("memory").and_then(|v| v.as_str()) {
-					f.push(format!("--memory {}", sq(mem)));
-				}
-				if let Some(cpus) = limits.get("cpus") {
-					f.push(format!("--cpus {}", scalar_to_string(cpus)));
-				}
-			}
+	if let Some(deploy) = s.get("deploy")
+		&& let Some(res) = deploy.get("resources")
+		&& let Some(limits) = res.get("limits")
+	{
+		if let Some(mem) = limits.get("memory").and_then(|v| v.as_str()) {
+			f.push(format!("--memory {}", sq(mem)));
+		}
+		if let Some(cpus) = limits.get("cpus") {
+			f.push(format!("--cpus {}", scalar_to_string(cpus)));
 		}
 	}
 
@@ -803,7 +802,7 @@ fn is_special_network(n: &str) -> bool {
 fn image_to_svc(image: &str) -> String {
 	image
 		.split('/')
-		.last()
+		.next_back()
 		.unwrap_or(image)
 		.split(':')
 		.next()
@@ -933,7 +932,7 @@ fn str_or_list(v: &serde_json::Value) -> Vec<String> {
 fn extract_str_list(svc: &serde_json::Value, key: &str) -> Vec<String> {
 	svc.get(key)
 		.and_then(|v| v.as_array())
-		.map(|arr| arr.iter().map(|i| scalar_to_string(i)).collect())
+		.map(|arr| arr.iter().map(scalar_to_string).collect())
 		.unwrap_or_default()
 }
 

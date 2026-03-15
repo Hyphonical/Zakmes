@@ -47,6 +47,7 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/media/image-converter") view=crate::tools::media::image_converter::ImageConverter />
 						<Route path=path!("/media/image-optimizer") view=crate::tools::media::image_optimizer::ImageOptimizer />
 						<Route path=path!("/media/bg-remover") view=crate::tools::media::bg_remover::BgRemover />
+						<Route path=path!("/media/image-resizer") view=crate::tools::media::image_resizer::ImageResizer />
 
 						// Time
 						<Route path=path!("/time/timestamp") view=crate::tools::time::timestamp_converter::TimestampConverter />

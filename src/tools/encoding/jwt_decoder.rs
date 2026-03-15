@@ -48,33 +48,33 @@ fn decode_jwt(token: &str) -> Option<JwtParts> {
 
 fn extract_claims_info(payload_json: &str) -> Vec<(&'static str, String)> {
 	let mut info = Vec::new();
-	if let Ok(value) = serde_json::from_str::<serde_json::Value>(payload_json) {
-		if let Some(obj) = value.as_object() {
-			if let Some(iss) = obj.get("iss").and_then(|v| v.as_str()) {
-				info.push(("Issuer", iss.to_string()));
-			}
-			if let Some(sub) = obj.get("sub").and_then(|v| v.as_str()) {
-				info.push(("Subject", sub.to_string()));
-			}
-			if let Some(aud) = obj.get("aud").and_then(|v| v.as_str()) {
-				info.push(("Audience", aud.to_string()));
-			}
-			if let Some(exp) = obj.get("exp").and_then(|v| v.as_i64()) {
-				let date = format_timestamp(exp);
-				let expired = is_expired(exp);
-				let label = if expired {
-					"Expires (EXPIRED)"
-				} else {
-					"Expires"
-				};
-				info.push((label, date));
-			}
-			if let Some(iat) = obj.get("iat").and_then(|v| v.as_i64()) {
-				info.push(("Issued At", format_timestamp(iat)));
-			}
-			if let Some(nbf) = obj.get("nbf").and_then(|v| v.as_i64()) {
-				info.push(("Not Before", format_timestamp(nbf)));
-			}
+	if let Ok(value) = serde_json::from_str::<serde_json::Value>(payload_json)
+		&& let Some(obj) = value.as_object()
+	{
+		if let Some(iss) = obj.get("iss").and_then(|v| v.as_str()) {
+			info.push(("Issuer", iss.to_string()));
+		}
+		if let Some(sub) = obj.get("sub").and_then(|v| v.as_str()) {
+			info.push(("Subject", sub.to_string()));
+		}
+		if let Some(aud) = obj.get("aud").and_then(|v| v.as_str()) {
+			info.push(("Audience", aud.to_string()));
+		}
+		if let Some(exp) = obj.get("exp").and_then(|v| v.as_i64()) {
+			let date = format_timestamp(exp);
+			let expired = is_expired(exp);
+			let label = if expired {
+				"Expires (EXPIRED)"
+			} else {
+				"Expires"
+			};
+			info.push((label, date));
+		}
+		if let Some(iat) = obj.get("iat").and_then(|v| v.as_i64()) {
+			info.push(("Issued At", format_timestamp(iat)));
+		}
+		if let Some(nbf) = obj.get("nbf").and_then(|v| v.as_i64()) {
+			info.push(("Not Before", format_timestamp(nbf)));
 		}
 	}
 	info
