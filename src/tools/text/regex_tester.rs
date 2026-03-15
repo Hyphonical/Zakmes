@@ -1,8 +1,11 @@
+use leptos::prelude::*;
+use regex::Regex;
+
 use crate::components::*;
 use crate::hooks::use_tool_state;
 use crate::registry::*;
-use leptos::prelude::*;
-use regex::Regex;
+
+// ── Metadata ───────────────────────────────────────────
 
 pub static META: ToolMeta = ToolMeta {
 	id: "regex",

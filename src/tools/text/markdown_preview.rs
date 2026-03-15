@@ -1,4 +1,4 @@
-use comrak::{Options, markdown_to_html};
+use comrak::{markdown_to_html, Options};
 use leptos::prelude::*;
 
 use crate::components::*;

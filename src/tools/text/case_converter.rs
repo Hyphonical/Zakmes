@@ -1,7 +1,10 @@
+use leptos::prelude::*;
+
 use crate::components::*;
 use crate::hooks::use_tool_state;
 use crate::registry::*;
-use leptos::prelude::*;
+
+// ── Metadata ───────────────────────────────────────────
 
 pub static META: ToolMeta = ToolMeta {
 	id: "case",
@@ -23,7 +26,7 @@ pub static META: ToolMeta = ToolMeta {
 	],
 };
 
-// ── Pure logic ────────────────────────────────────────
+// ── Pure logic ─────────────────────────────────────────
 
 fn to_upper(s: &str) -> String {
 	s.to_uppercase()
@@ -207,6 +210,8 @@ const VARIANTS: &[CaseVariant] = &[
 		convert: to_dot,
 	},
 ];
+
+// ── UI ─────────────────────────────────────────────────
 
 #[component]
 pub fn CaseConverter() -> impl IntoView {

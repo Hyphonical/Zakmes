@@ -1,8 +1,12 @@
-use crate::components::*;
-use crate::hooks::use_tool_state;
-use crate::registry::*;
 use digest::Digest;
 use leptos::prelude::*;
+
+use crate::components::{InputPanel, ToolLayout, ValueRow};
+use crate::hooks::use_tool_state;
+use crate::registry::{Category, ToolMeta};
+use crate::toast::use_toast;
+
+// ── Metadata ───────────────────────────────────────────
 
 pub static META: ToolMeta = ToolMeta {
 	id: "hash",
@@ -26,6 +30,8 @@ pub static META: ToolMeta = ToolMeta {
 		"sm3",
 	],
 };
+
+// ── Pure logic ─────────────────────────────────────────
 
 fn hash_hex<D: Digest>(input: &[u8]) -> String {
 	D::digest(input)
@@ -204,6 +210,8 @@ const ALGORITHMS: &[HashAlgo] = &[
 		compute: hash_hex::<sha1::Sha1>,
 	},
 ];
+
+// ── UI ─────────────────────────────────────────────────
 
 #[component]
 pub fn HashGenerator() -> impl IntoView {

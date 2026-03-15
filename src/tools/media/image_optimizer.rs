@@ -259,7 +259,7 @@ pub fn ImageOptimizer() -> impl IntoView {
 		let fmt = detect_format(&bytes).unwrap_or(ResolvedFormat::Png);
 		set_orig_fmt_key.set(fmt.ext().to_string());
 
-		if let Some(url) = util::blob_url(&bytes, fmt.mime()).ok() {
+		if let Ok(url) = util::blob_url(&bytes, fmt.mime()) {
 			// Revoke previous original URL
 			let old = orig_url.get_untracked();
 			if !old.is_empty() {
@@ -309,7 +309,7 @@ pub fn ImageOptimizer() -> impl IntoView {
 					let _ = web_sys::Url::revoke_object_url(&old);
 				}
 
-				if let Some(url) = util::blob_url(&bytes, &mime).ok() {
+				if let Ok(url) = util::blob_url(&bytes, &mime) {
 					set_out_url.set(url);
 				}
 

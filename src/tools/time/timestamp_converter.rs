@@ -1,9 +1,13 @@
-use crate::components::*;
-use crate::hooks::use_tool_state;
-use crate::registry::*;
 use chrono::{DateTime, Utc};
 use leptos::prelude::*;
 use leptos_icons::Icon;
+
+use crate::components::{ToolLayout, ValueRow};
+use crate::hooks::use_tool_state;
+use crate::registry::{Category, ToolMeta};
+use crate::toast::use_toast;
+
+// ── Metadata ───────────────────────────────────────────
 
 pub static META: ToolMeta = ToolMeta {
 	id: "timestamp",
@@ -14,8 +18,11 @@ pub static META: ToolMeta = ToolMeta {
 	keywords: &["time", "unix", "timestamp", "epoch", "date", "converter"],
 };
 
+// ── UI ─────────────────────────────────────────────────
+
 #[component]
 pub fn TimestampConverter() -> impl IntoView {
+	let toast = use_toast();
 	let (input, set_input) = use_tool_state("ts_input", String::new());
 
 	// Auto-fill current timestamp on first load if empty
@@ -48,6 +55,7 @@ pub fn TimestampConverter() -> impl IntoView {
 
 	let set_now = move |_| {
 		set_input.set(Utc::now().timestamp().to_string());
+		toast.success("Set to current time");
 	};
 
 	view! {

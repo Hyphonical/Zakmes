@@ -1,8 +1,12 @@
+use leptos::prelude::*;
+use similar::{ChangeTag, TextDiff};
+
 use crate::components::*;
 use crate::hooks::use_tool_state;
 use crate::registry::*;
-use leptos::prelude::*;
-use similar::{ChangeTag, TextDiff};
+use crate::toast::use_toast;
+
+// ── Metadata ───────────────────────────────────────────
 
 pub static META: ToolMeta = ToolMeta {
 	id: "diff",
@@ -22,7 +26,7 @@ pub static META: ToolMeta = ToolMeta {
 	],
 };
 
-// ── Pure logic ────────────────────────────────────────
+// ── Pure logic ─────────────────────────────────────────
 
 struct DiffLine {
 	tag: ChangeTag,
@@ -81,10 +85,11 @@ fn guess_mime(name: &str) -> &'static str {
 	}
 }
 
-// ── UI ────────────────────────────────────────────────
+// ── UI ─────────────────────────────────────────────────
 
 #[component]
 pub fn DiffViewer() -> impl IntoView {
+	let toast = use_toast();
 	let (mode, set_mode) = use_tool_state("diff_mode", "text".to_string());
 
 	// Text mode state
@@ -113,6 +118,7 @@ pub fn DiffViewer() -> impl IntoView {
 		let mime = guess_mime(&name);
 		if let Ok(url) = blob_url(&bytes, mime) {
 			set_before_url.set(Some(url));
+			toast.success("Loaded before image");
 		}
 	});
 
@@ -120,6 +126,7 @@ pub fn DiffViewer() -> impl IntoView {
 		let mime = guess_mime(&name);
 		if let Ok(url) = blob_url(&bytes, mime) {
 			set_after_url.set(Some(url));
+			toast.success("Loaded after image");
 		}
 	});
 
@@ -137,7 +144,7 @@ pub fn DiffViewer() -> impl IntoView {
 			{move || {
 				if mode.get() == "image" {
 					view! { <div>
-						// ── Image mode ─────────────────────────
+						// ── Image mode ─────────────────────────────────────────
 						<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 							<div class="panel">
 								<div class="panel-header"><span>"Before"</span></div>
@@ -189,7 +196,7 @@ pub fn DiffViewer() -> impl IntoView {
 					</div> }.into_any()
 				} else {
 					view! { <div>
-						// ── Text mode (existing) ───────────────
+						// ── Text mode ──────────────────────────────────────────
 						<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 							<InputPanel
 								label="Original"

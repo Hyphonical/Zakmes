@@ -1,7 +1,8 @@
-use crate::components::*;
-use crate::hooks::use_tool_state;
-use crate::registry::*;
 use leptos::prelude::*;
+
+use crate::components::{InputPanel, ToolLayout};
+use crate::hooks::use_tool_state;
+use crate::registry::{Category, ToolMeta};
 
 // ── Metadata ───────────────────────────────────────────
 
@@ -14,7 +15,7 @@ pub static META: ToolMeta = ToolMeta {
 	keywords: &["text", "count", "words", "characters", "lines", "bytes"],
 };
 
-// ── Pure logic ────────────────────────────────────────
+// ── Pure logic ─────────────────────────────────────────
 
 struct TextStats {
 	characters: usize,
@@ -41,7 +42,7 @@ fn analyze(input: &str) -> TextStats {
 	}
 }
 
-// ── UI ────────────────────────────────────────────────
+// ── UI ─────────────────────────────────────────────────
 
 #[component]
 pub fn TextAnalyzer() -> impl IntoView {

@@ -1,6 +1,4 @@
-const CACHE = "zakmes-v2";
-
-const SKIP_CACHE = ["/onnxruntime/", "/models/"];
+const CACHE = "zakmes-v1";
 
 self.addEventListener("install", () => {
 	self.skipWaiting();
@@ -20,13 +18,6 @@ self.addEventListener("fetch", (e) => {
 	if (e.request.method !== "GET") return;
 
 	const url = new URL(e.request.url);
-
-	// Let ONNX Runtime and model files go straight to network.
-	// They're too large to cache in the SW and are browser-cached
-	// by their own headers anyway.
-	if (SKIP_CACHE.some((prefix) => url.pathname.startsWith(prefix))) {
-		return;
-	}
 
 	e.respondWith(
 		fetch(e.request)

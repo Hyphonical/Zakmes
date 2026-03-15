@@ -1,7 +1,9 @@
-use crate::components::*;
-use crate::hooks::use_tool_state;
-use crate::registry::*;
 use leptos::prelude::*;
+
+use crate::components::{CopyButton, InputPanel, OutputPanel, SegmentedControl, ToolLayout};
+use crate::hooks::use_tool_state;
+use crate::registry::{Category, ToolMeta};
+use crate::toast::use_toast;
 
 // ── Metadata ───────────────────────────────────────────
 
@@ -14,7 +16,7 @@ pub static META: ToolMeta = ToolMeta {
 	keywords: &["json", "format", "pretty", "validate", "minify"],
 };
 
-// ── Pure logic ────────────────────────────────────────
+// ── Pure logic ─────────────────────────────────────────
 
 fn format_json(input: &str) -> Result<String, String> {
 	let value: serde_json::Value =
@@ -35,7 +37,7 @@ fn validate_json(input: &str) -> String {
 	}
 }
 
-// ── UI ────────────────────────────────────────────────
+// ── UI ─────────────────────────────────────────────────
 
 #[component]
 pub fn JsonViewer() -> impl IntoView {
