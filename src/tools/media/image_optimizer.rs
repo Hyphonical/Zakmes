@@ -12,7 +12,7 @@ use crate::registry::*;
 // ── Metadata ───────────────────────────────────────────
 
 pub static META: ToolMeta = ToolMeta {
-	id: "optimizer",
+	id: "image-optimizer",
 	name: "Image Optimizer",
 	description: "Compress and optimize images with adjustable quality settings",
 	icon: icondata::OcImageSm,

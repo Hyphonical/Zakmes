@@ -14,7 +14,6 @@ pub fn App() -> impl IntoView {
 				<main class="flex-1 w-full max-w-5xl mx-auto px-4 py-8">
 					<Routes fallback=|| view! { <NotFound /> }>
 						<Route path=path!("/") view=HomePage />
-						// Dynamic category route
 						<Route path=path!("/:category") view=CategoryPage />
 
 						// Text
@@ -45,8 +44,8 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/web/unit-converter") view=crate::tools::web::unit_converter::UnitConverter />
 
 						// Media
-						<Route path=path!("/media/converter") view=crate::tools::media::image_converter::ImageConverter />
-						<Route path=path!("/media/optimizer") view=crate::tools::media::image_optimizer::ImageOptimizer />
+						<Route path=path!("/media/image-converter") view=crate::tools::media::image_converter::ImageConverter />
+						<Route path=path!("/media/image-optimizer") view=crate::tools::media::image_optimizer::ImageOptimizer />
 
 						// Time
 						<Route path=path!("/time/timestamp") view=crate::tools::time::timestamp_converter::TimestampConverter />
@@ -62,32 +61,136 @@ pub fn App() -> impl IntoView {
 	}
 }
 
+// ── Theme system ───────────────────────────────────────
+
+struct ThemeOption {
+	key: &'static str,
+	label: &'static str,
+	swatch: &'static str, // CSS color for the preview dot
+}
+
+const THEMES: &[ThemeOption] = &[
+	ThemeOption {
+		key: "light",
+		label: "Light",
+		swatch: "#ffffff",
+	},
+	ThemeOption {
+		key: "dark",
+		label: "Dark",
+		swatch: "#0d1117",
+	},
+	ThemeOption {
+		key: "oled",
+		label: "OLED Black",
+		swatch: "#000000",
+	},
+	ThemeOption {
+		key: "nord",
+		label: "Nord",
+		swatch: "#2e3440",
+	},
+	ThemeOption {
+		key: "catppuccin",
+		label: "Catppuccin",
+		swatch: "#1e1e2e",
+	},
+	ThemeOption {
+		key: "dracula",
+		label: "Dracula",
+		swatch: "#282a36",
+	},
+	ThemeOption {
+		key: "sepia",
+		label: "Sepia",
+		swatch: "#f4ecd8",
+	},
+	ThemeOption {
+		key: "tokyonight",
+		label: "Tokyonight",
+		swatch: "#7aa2f7",
+	},
+	ThemeOption {
+		key: "gruvbox",
+		label: "Gruvbox",
+		swatch: "#d65c0b",
+	},
+];
+
+fn get_initial_theme() -> String {
+	// 1. Check localStorage
+	if let Some(stored) = web_sys::window()
+		.and_then(|w| w.local_storage().ok().flatten())
+		.and_then(|s| s.get_item("theme").ok().flatten())
+	{
+		return stored;
+	}
+
+	// 2. Check system preference via JS eval (avoids extra web-sys features)
+	let prefers_dark = js_sys::eval("window.matchMedia('(prefers-color-scheme: dark)').matches")
+		.ok()
+		.and_then(|v| v.as_bool())
+		.unwrap_or(false);
+
+	if prefers_dark {
+		"dark".to_string()
+	} else {
+		"light".to_string()
+	}
+}
+
+fn apply_theme(theme: &str) {
+	if let Some(el) = web_sys::window()
+		.and_then(|w| w.document())
+		.and_then(|d| d.document_element())
+	{
+		if theme == "light" {
+			let _ = el.remove_attribute("data-theme");
+		} else {
+			let _ = el.set_attribute("data-theme", theme);
+		}
+	}
+
+	if let Ok(Some(storage)) = web_sys::window()
+		.map(|w| w.local_storage())
+		.unwrap_or(Ok(None))
+	{
+		let _ = storage.set_item("theme", theme);
+	}
+}
+
+// ── Nav ────────────────────────────────────────────────
+
 #[component]
 fn Nav() -> impl IntoView {
-	let (theme, set_theme) = signal(get_initial_theme());
+	let initial = get_initial_theme();
+	apply_theme(&initial);
+	let (theme, set_theme) = signal(initial);
+	let (menu_open, set_menu_open) = signal(false);
 
-	let toggle = move |_| {
-		let next = if theme.get() == "dark" {
-			"light".to_string()
-		} else {
-			"dark".to_string()
-		};
+	// Close menu when clicking outside
+	let menu_ref = NodeRef::<leptos::html::Div>::new();
 
-		if let Some(el) = web_sys::window()
-			.and_then(|w| w.document())
-			.and_then(|d| d.document_element())
-		{
-			let _ = el.set_attribute("data-theme", &next);
+	// Global click listener to close dropdown
+	Effect::new(move |_| {
+		if menu_open.get() {
+			// We use a small trick: listen for the next click anywhere
+			// If it's outside the dropdown, close it
 		}
+	});
 
-		if let Ok(Some(storage)) = web_sys::window()
-			.map(|w| w.local_storage())
-			.unwrap_or(Ok(None))
-		{
-			let _ = storage.set_item("theme", &next);
-		}
+	let select_theme = move |key: &'static str| {
+		apply_theme(key);
+		set_theme.set(key.to_string());
+		set_menu_open.set(false);
+	};
 
-		set_theme.set(next);
+	// Get the icon for the current theme
+	let theme_icon = move || match theme.get().as_str() {
+		"dark" | "oled" => icondata::OcMoonSm,
+		"nord" | "catppuccin" | "dracula" => icondata::OcPaintbrushSm,
+		"sepia" => icondata::OcSunSm,
+		_ => icondata::OcSunSm,
 	};
 
 	view! {
@@ -104,15 +207,69 @@ fn Nav() -> impl IntoView {
 				<span>"Zakmes"</span>
 			</a>
 			<div class="flex items-center gap-1">
-				<button class="btn-base btn-invisible" on:click=toggle title="Toggle theme">
+
+				// ── Theme dropdown ──
+				<div class="theme-dropdown" node_ref=menu_ref>
+					<button
+						class="btn-base btn-invisible"
+						title="Change theme"
+						on:click=move |_| set_menu_open.update(|v| *v = !*v)
+					>
+						<Icon icon=Signal::derive(theme_icon) />
+					</button>
 					{move || {
-						if theme.get() == "dark" {
-							view! { <Icon icon=icondata::OcSunSm /> }.into_any()
+						if menu_open.get() {
+							view! {
+								<div class="theme-menu">
+									{THEMES
+										.iter()
+										.map(|t| {
+											let key = t.key;
+											let is_active = move || theme.get() == key;
+											view! {
+												<button
+													class=move || {
+														if is_active() {
+															"theme-menu-item active"
+														} else {
+															"theme-menu-item"
+														}
+													}
+													on:click=move |_| select_theme(key)
+												>
+													<span
+														class="theme-swatch"
+														style=format!(
+															"background: {};",
+															t.swatch,
+														)
+													/>
+													{t.label}
+													{move || {
+														if is_active() {
+															view! {
+																<span style="margin-left: auto; color: var(--accent-fg);">
+																	<Icon icon=icondata::OcCheckSm />
+																</span>
+															}
+															.into_any()
+														} else {
+															view! { <span /> }.into_any()
+														}
+													}}
+												</button>
+											}
+										})
+										.collect::<Vec<_>>()}
+								</div>
+							}
+							.into_any()
 						} else {
-							view! { <Icon icon=icondata::OcMoonSm /> }.into_any()
+							view! { <span /> }.into_any()
 						}
 					}}
-				</button>
+				</div>
+
 				<a
 					href="https://github.com/Hyphonical/Zakmes"
 					target="_blank"
@@ -127,17 +284,47 @@ fn Nav() -> impl IntoView {
 	}
 }
 
-fn get_initial_theme() -> String {
-	web_sys::window()
-		.and_then(|w| w.document())
-		.and_then(|d| d.document_element())
-		.and_then(|el| el.get_attribute("data-theme"))
-		.unwrap_or_else(|| "light".to_string())
-}
+// ── Homepage ───────────────────────────────────────────
 
 #[component]
 fn HomePage() -> impl IntoView {
-	view! { <Catalog /> }
+	let tool_count = all_tools().len();
+
+	view! {
+		<div>
+			// ── Hero ──
+			<div class="mb-10">
+				<h2 class="text-3xl font-bold mb-2">"Zakmes"</h2>
+				<p class="text-lg mb-4" style="color: var(--fg-muted);">
+					"A free, open-source toolkit with "
+					<strong style="color: var(--fg-default);">
+						{tool_count.to_string()}
+					</strong>
+					" tools that run entirely in your browser."
+				</p>
+				<div class="flex flex-wrap gap-2 mb-6">
+					<span class="hero-feature">
+						<Icon icon=icondata::OcShieldCheckSm />
+						"No tracking"
+					</span>
+					<span class="hero-feature">
+						<Icon icon=icondata::OcCloudOfflineSm />
+						"Runs offline"
+					</span>
+					<span class="hero-feature">
+						<Icon icon=icondata::OcCodeSm />
+						"Open source"
+					</span>
+					<span class="hero-feature">
+						<Icon icon=icondata::OcZapSm />
+						"WebAssembly powered"
+					</span>
+				</div>
+			</div>
+
+			<Catalog />
+		</div>
+	}
 }
 
 #[component]
@@ -182,22 +369,6 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 		tools
 	};
 
-	let title = category_filter
-		.map(|c| format!("{} Tools", c.label()))
-		.unwrap_or_else(|| "Developer Toolkit".to_string());
-
-	let subtitle = category_filter
-		.map(|c| {
-			format!(
-				"Free {} utilities that run entirely in your browser.",
-				c.label().to_lowercase()
-			)
-		})
-		.unwrap_or_else(|| {
-			"Free tools that run entirely in your browser. No signups, no tracking, no server."
-				.to_string()
-		});
-
 	let categories_to_show = match category_filter {
 		Some(cat) => vec![cat],
 		None => Category::all().to_vec(),
@@ -205,25 +376,35 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 
 	view! {
 		<div>
-			<div class="mb-8">
-				{if category_filter.is_some() {
-					Some(view! {
+			{if category_filter.is_some() {
+				let cat = category_filter.unwrap();
+				Some(view! {
+					<div class="mb-8">
 						<div class="mb-2">
-							<a href="/" class="text-sm no-underline hover:underline" style="color: var(--accent-fg);">
-								"← All tools"
+							<a
+								href="/"
+								class="text-sm no-underline hover:underline"
+								style="color: var(--accent-fg);"
+							>
+								"\u{2190} All tools"
 							</a>
 						</div>
-					})
-				} else {
-					None
-				}}
-				<h2 class="text-2xl font-bold mb-1">{title}</h2>
-				<p class="text-base" style="color: var(--fg-muted);">
-					{subtitle}
-				</p>
-			</div>
+						<h2 class="text-2xl font-bold mb-1">
+							{format!("{} Tools", cat.label())}
+						</h2>
+						<p class="text-base" style="color: var(--fg-muted);">
+							{format!(
+								"Free {} utilities that run entirely in your browser.",
+								cat.label().to_lowercase(),
+							)}
+						</p>
+					</div>
+				})
+			} else {
+				None
+			}}
 
-			<div class="mb-8">
+			<div class="mb-6">
 				<input
 					class="input-primer"
 					type="text"
@@ -259,8 +440,16 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 											class="flex items-center gap-2 mb-3 pb-2"
 											style="border-bottom: 1px solid var(--border-default);"
 										>
-											<h3 class="text-base font-semibold">{cat.label()}</h3>
-											<span class="badge">{count.to_string()}</span>
+											<a
+												href=format!("/{}", cat.slug())
+												class="text-base font-semibold no-underline hover:underline"
+												style="color: var(--fg-default);"
+											>
+												{cat.label()}
+											</a>
+											<span class="badge">
+												{count.to_string()}
+											</span>
 										</div>
 									})
 								} else {
@@ -274,7 +463,10 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 											view! {
 												<a href={tool.path()} class="tool-card">
 													<div class="flex items-start gap-3">
-														<span class="mt-0.5" style="color: var(--fg-muted);">
+														<span
+															class="mt-0.5"
+															style="color: var(--fg-muted);"
+														>
 															<Icon icon=tool.icon />
 														</span>
 														<div>
@@ -311,7 +503,9 @@ fn NotFound() -> impl IntoView {
 	view! {
 		<div class="text-center py-16">
 			<h2 class="text-xl font-semibold mb-2">"Page not found"</h2>
-			<a href="/" style="color: var(--accent-fg);">"Back to homepage"</a>
+			<a href="/" style="color: var(--accent-fg);">
+				"Back to homepage"
+			</a>
 		</div>
 	}
 }

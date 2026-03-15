@@ -4,7 +4,7 @@ use crate::registry::*;
 use leptos::prelude::*;
 
 pub static META: ToolMeta = ToolMeta {
-	id: "escape",
+	id: "string-escape",
 	name: "String Escape / Unescape",
 	description: "Escape or unescape characters for JSON, HTML, and URLs",
 	icon: icondata::OcCodeSm,

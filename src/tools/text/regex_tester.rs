@@ -66,7 +66,7 @@ pub fn RegexTester() -> impl IntoView {
 					<div class="panel-header">
 						<span>"Matches"</span>
 					</div>
-					<div class="p-3" style="min-height: 200px; background: var(--page-bg);">
+				<div class="p-3" style="flex: 1; min-height: 0; background: var(--page-bg); overflow-auto;">
 						{move || match regex_result() {
 							Err(e) => view! {
 								<div class="text-sm px-3 py-2 rounded-md" style="color: var(--danger-fg); background: var(--danger-subtle);">

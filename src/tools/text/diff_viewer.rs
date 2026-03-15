@@ -112,7 +112,7 @@ pub fn DiffViewer() -> impl IntoView {
 				</div>
 				<div
 					class="font-mono text-[13px] leading-relaxed overflow-auto"
-					style="min-height: 200px; background: var(--page-bg);"
+					style="flex: 1; min-height: 0; background: var(--page-bg);"
 				>
 					{move || {
 						let lines = diff_lines();

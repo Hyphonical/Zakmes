@@ -58,7 +58,7 @@ pub fn InputPanel(
 			</div>
 			<textarea
 				class="w-full font-mono text-[13px] leading-relaxed p-3 outline-none resize-y"
-				style="min-height: 200px; background: var(--page-bg); color: var(--fg-default); border: none;"
+				style="flex: 1; min-height: 0; background: var(--page-bg); color: var(--fg-default); border: none;"
 				placeholder=placeholder
 				spellcheck="false"
 				prop:value=move || value.get()
@@ -84,7 +84,7 @@ pub fn OutputPanel(
 			</div>
 			<pre
 				class="w-full font-mono text-[13px] leading-relaxed p-3 whitespace-pre-wrap break-all overflow-auto"
-				style="min-height: 200px; background: var(--page-bg); color: var(--fg-default); margin: 0;"
+				style="flex: 1; min-height: 0; background: var(--page-bg); color: var(--fg-default); margin: 0;"
 			>
 				{move || value.get()}
 			</pre>

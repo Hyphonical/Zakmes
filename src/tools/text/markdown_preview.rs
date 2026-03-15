@@ -126,7 +126,7 @@ pub fn MarkdownPreview() -> impl IntoView {
 						</div>
 						<textarea
 							class="w-full font-mono text-[13px] leading-relaxed p-3 outline-none resize-y"
-							style="min-height: 400px; background: var(--page-bg); color: var(--fg-default); border: none;"
+							style="flex: 1; min-height: 0; background: var(--page-bg); color: var(--fg-default); border: none;"
 							placeholder="Type or paste Markdown here..."
 							spellcheck="false"
 							prop:value=move || input.get()
@@ -142,7 +142,7 @@ pub fn MarkdownPreview() -> impl IntoView {
 						</div>
 						<div
 							class="markdown-body p-4 overflow-auto"
-							style="min-height: 400px; background: var(--page-bg);"
+							style="flex: 1; min-height: 0; background: var(--page-bg);"
 							inner_html=move || html.get()
 						/>
 					</div>

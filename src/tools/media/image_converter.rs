@@ -7,7 +7,7 @@ use std::io::Cursor;
 use wasm_bindgen::JsCast;
 
 pub static META: ToolMeta = ToolMeta {
-	id: "converter",
+	id: "image-converter",
 	name: "Image Converter",
 	description: "Convert images locally between PNG, JPG, WEBP, and BMP",
 	icon: icondata::OcImageSm,
