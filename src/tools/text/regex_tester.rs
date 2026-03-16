@@ -14,6 +14,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcSearchSm,
 	category: Category::Text,
 	keywords: &["regex", "regular", "expression", "match", "test", "extract"],
+	connectivity: Connectivity::Offline,
 };
 
 #[component]

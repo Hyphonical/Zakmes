@@ -10,6 +10,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcLinkSm,
 	category: Category::Encoding,
 	keywords: &["url", "encode", "decode", "percent", "uri", "query"],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ────────────────────────────────────────

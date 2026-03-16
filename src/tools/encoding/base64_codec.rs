@@ -13,6 +13,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcKeySm,
 	category: Category::Encoding,
 	keywords: &["base64", "encode", "decode", "binary"],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────

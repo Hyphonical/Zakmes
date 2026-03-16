@@ -24,6 +24,7 @@ pub static META: ToolMeta = ToolMeta {
 		"convert",
 		"transform",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────

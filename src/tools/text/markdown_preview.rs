@@ -23,6 +23,7 @@ pub static META: ToolMeta = ToolMeta {
 		"tasklist",
 		"heading",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure Rust ──────────────────────────────────────────

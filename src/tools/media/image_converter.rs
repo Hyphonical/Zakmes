@@ -19,6 +19,7 @@ pub static META: ToolMeta = ToolMeta {
 	keywords: &[
 		"image", "convert", "png", "jpg", "jpeg", "webp", "bmp", "ico", "gif", "format", "export",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────────────────

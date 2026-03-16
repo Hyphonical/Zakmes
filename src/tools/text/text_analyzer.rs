@@ -2,7 +2,7 @@ use leptos::prelude::*;
 
 use crate::components::{InputPanel, ToolLayout};
 use crate::hooks::use_tool_state;
-use crate::registry::{Category, ToolMeta};
+use crate::registry::{Category, Connectivity, ToolMeta};
 
 // ── Metadata ───────────────────────────────────────────
 
@@ -13,6 +13,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcNoteSm,
 	category: Category::Text,
 	keywords: &["text", "count", "words", "characters", "lines", "bytes"],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────

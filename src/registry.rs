@@ -73,11 +73,40 @@ pub struct ToolMeta {
 	pub icon: &'static icondata_core::IconData,
 	pub category: Category,
 	pub keywords: &'static [&'static str],
+	pub connectivity: Connectivity,
 }
 
 impl ToolMeta {
 	pub fn path(&self) -> String {
 		format!("/{}/{}", self.category.slug(), self.id)
+	}
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Connectivity {
+	/// No network needed. Everything runs locally.
+	Offline,
+	/// Downloads assets (models, wordlists) but your data stays local.
+	AssetsOnly,
+	/// Requires a network connection for core functionality.
+	Online,
+}
+
+impl Connectivity {
+	pub fn label(self) -> &'static str {
+		match self {
+			Self::Offline => "Fully offline",
+			Self::AssetsOnly => "Downloads assets · your data stays local",
+			Self::Online => "Requires internet",
+		}
+	}
+
+	pub fn icon_color(self) -> &'static str {
+		match self {
+			Self::Offline => "var(--success-fg)",
+			Self::AssetsOnly => "var(--attention-fg)",
+			Self::Online => "var(--fg-muted)",
+		}
 	}
 }
 
@@ -103,6 +132,7 @@ pub fn all_tools() -> Vec<&'static ToolMeta> {
 		&crate::tools::encoding::number_base_converter::META,
 		&crate::tools::encoding::password_generator::META,
 		&crate::tools::encoding::qr_generator::META,
+		&crate::tools::encoding::qr_decoder::META,
 		// Web
 		&crate::tools::web::color_converter::META,
 		&crate::tools::web::unit_converter::META,

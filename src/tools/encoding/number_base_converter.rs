@@ -20,6 +20,7 @@ pub static META: ToolMeta = ToolMeta {
 		"radix",
 		"number",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 fn parse_input(input: &str, base: u32) -> Option<u128> {

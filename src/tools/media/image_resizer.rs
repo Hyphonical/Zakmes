@@ -27,6 +27,7 @@ pub static META: ToolMeta = ToolMeta {
 		"upscale",
 		"crop",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────────────────

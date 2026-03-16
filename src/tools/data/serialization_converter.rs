@@ -3,7 +3,7 @@ use leptos_icons::Icon;
 
 use crate::components::{CopyButton, InputPanel, OutputPanel, SegmentedControl, ToolLayout};
 use crate::hooks::use_tool_state;
-use crate::registry::{Category, ToolMeta};
+use crate::registry::{Category, Connectivity, ToolMeta};
 
 // ── Metadata ───────────────────────────────────────────
 
@@ -24,6 +24,7 @@ pub static META: ToolMeta = ToolMeta {
 		"transform",
 		"config",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────

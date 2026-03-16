@@ -13,6 +13,7 @@ pub static META: ToolMeta = ToolMeta {
 	keywords: &[
 		"jwt", "json", "web", "token", "decode", "header", "payload", "claim",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ────────────────────────────────────────

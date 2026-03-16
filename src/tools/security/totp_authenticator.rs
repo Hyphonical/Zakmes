@@ -32,6 +32,7 @@ pub static META: ToolMeta = ToolMeta {
 		"code",
 		"token",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Types ──────────────────────────────────────────────

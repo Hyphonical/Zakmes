@@ -32,6 +32,15 @@ pub fn ToolLayout(meta: &'static ToolMeta, children: Children) -> impl IntoView 
 				<p class="text-sm mt-1" style="color: var(--fg-muted);">
 					{meta.description}
 				</p>
+				<div class="flex items-center gap-1.5 mt-2">
+					<span
+						class="inline-block w-2 h-2 rounded-full"
+						style=format!("background: {};", meta.connectivity.icon_color())
+					/>
+					<span class="text-xs" style="color: var(--fg-muted);">
+						{meta.connectivity.label()}
+					</span>
+				</div>
 			</div>
 			{children()}
 		</div>

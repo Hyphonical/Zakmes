@@ -25,6 +25,7 @@ pub static META: ToolMeta = ToolMeta {
 		"ai",
 		"remove",
 	],
+	connectivity: Connectivity::AssetsOnly,
 };
 
 // ── JS bridge ──────────────────────────────────────────────────────

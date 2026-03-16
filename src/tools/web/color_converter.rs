@@ -12,6 +12,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcPaintbrushSm,
 	category: Category::Web,
 	keywords: &["color", "hex", "rgb", "hsl", "hsv", "convert", "picker"],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Color types ───────────────────────────────────────

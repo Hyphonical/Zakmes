@@ -32,6 +32,7 @@ pub static META: ToolMeta = ToolMeta {
 		"kilobytes",
 		"megabytes",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ────────────────────────────────────────

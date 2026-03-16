@@ -2,7 +2,7 @@ use leptos::prelude::*;
 
 use crate::components::{CopyButton, OutputPanel, SegmentedControl, ToolLayout};
 use crate::hooks::use_tool_state;
-use crate::registry::{Category, ToolMeta};
+use crate::registry::{Category, Connectivity, ToolMeta};
 use crate::toast::use_toast;
 
 // ── Metadata ───────────────────────────────────────────
@@ -14,6 +14,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcIdBadgeSm,
 	category: Category::Data,
 	keywords: &["uuid", "guid", "random", "unique", "v4", "v7"],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────

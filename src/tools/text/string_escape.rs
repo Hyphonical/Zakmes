@@ -15,6 +15,7 @@ pub static META: ToolMeta = ToolMeta {
 	keywords: &[
 		"escape", "unescape", "json", "html", "url", "encode", "decode", "string",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 #[component]

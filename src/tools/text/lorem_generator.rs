@@ -13,6 +13,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcTypographySm,
 	category: Category::Text,
 	keywords: &["lorem", "ipsum", "placeholder", "dummy", "text", "generate"],
+	connectivity: Connectivity::Offline,
 };
 
 fn generate_paragraphs(count: usize) -> String {

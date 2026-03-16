@@ -22,6 +22,7 @@ pub static META: ToolMeta = ToolMeta {
 		"decomposerize",
 		"devops",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Shell tokenizer ────────────────────────────────────

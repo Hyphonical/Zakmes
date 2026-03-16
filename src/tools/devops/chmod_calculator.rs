@@ -21,6 +21,7 @@ pub static META: ToolMeta = ToolMeta {
 		"octal",
 		"rwx",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ────────────────────────────────────────

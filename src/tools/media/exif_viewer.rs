@@ -17,6 +17,7 @@ pub static META: ToolMeta = ToolMeta {
 		"exif", "metadata", "privacy", "jpeg", "png", "strip", "remove", "camera", "gps",
 		"location", "photo",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Types ──────────────────────────────────────────────

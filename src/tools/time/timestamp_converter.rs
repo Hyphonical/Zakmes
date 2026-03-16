@@ -4,7 +4,7 @@ use leptos_icons::Icon;
 
 use crate::components::{ToolLayout, ValueRow};
 use crate::hooks::use_tool_state;
-use crate::registry::{Category, ToolMeta};
+use crate::registry::{Category, Connectivity, ToolMeta};
 use crate::toast::use_toast;
 
 // ── Metadata ───────────────────────────────────────────
@@ -16,6 +16,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcClockSm,
 	category: Category::Time,
 	keywords: &["time", "unix", "timestamp", "epoch", "date", "converter"],
+	connectivity: Connectivity::Offline,
 };
 
 // ── UI ─────────────────────────────────────────────────

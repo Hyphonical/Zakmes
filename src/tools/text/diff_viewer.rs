@@ -27,6 +27,7 @@ pub static META: ToolMeta = ToolMeta {
 		"before",
 		"after",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────

@@ -21,6 +21,7 @@ pub static META: ToolMeta = ToolMeta {
 		"image", "compress", "optimize", "jpeg", "png", "webp", "quality", "size", "reduce",
 		"photo",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Image processing logic ─────────────────────────────

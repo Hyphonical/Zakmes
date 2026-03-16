@@ -18,6 +18,7 @@ pub static META: ToolMeta = ToolMeta {
 		"qr", "qrcode", "barcode", "scan", "encode", "url", "link", "wifi", "vcard", "contact",
 		"email", "phone", "sms", "event",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── QR generation ──────────────────────────────────────

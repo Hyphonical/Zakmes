@@ -45,6 +45,7 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/encoding/base-converter") view=crate::tools::encoding::number_base_converter::NumberBaseConverter />
 						<Route path=path!("/encoding/password") view=crate::tools::encoding::password_generator::PasswordGenerator />
 						<Route path=path!("/encoding/qr-generator") view=crate::tools::encoding::qr_generator::QrGenerator />
+						<Route path=path!("/encoding/qr-decoder") view=crate::tools::encoding::qr_decoder::QrDecoder />
 
 						// Web
 						<Route path=path!("/web/color") view=crate::tools::web::color_converter::ColorConverter />
@@ -397,12 +398,16 @@ fn HomePage() -> impl IntoView {
 				</p>
 				<div class="flex flex-wrap gap-2 mb-6">
 					<span class="hero-feature">
+							<Icon icon=icondata::OcCreditCardSm />
+							"Free forever"
+					</span>
+					<span class="hero-feature">
 						<Icon icon=icondata::OcShieldCheckSm />
 						"No tracking"
 					</span>
 					<span class="hero-feature">
 						<Icon icon=icondata::OcCloudOfflineSm />
-						"Runs offline"
+						"Your data stays local"
 					</span>
 					<span class="hero-feature">
 						<Icon icon=icondata::OcCodeSm />

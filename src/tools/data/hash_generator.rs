@@ -3,7 +3,7 @@ use leptos::prelude::*;
 
 use crate::components::{InputPanel, ToolLayout, ValueRow};
 use crate::hooks::use_tool_state;
-use crate::registry::{Category, ToolMeta};
+use crate::registry::{Category, Connectivity, ToolMeta};
 
 // ── Metadata ───────────────────────────────────────────
 
@@ -28,6 +28,7 @@ pub static META: ToolMeta = ToolMeta {
 		"tiger",
 		"sm3",
 	],
+	connectivity: Connectivity::Offline,
 };
 
 // ── Pure logic ─────────────────────────────────────────

@@ -11,6 +11,7 @@ pub static META: ToolMeta = ToolMeta {
 	icon: icondata::OcKeySm,
 	category: Category::Encoding,
 	keywords: &["password", "generate", "random", "secure", "pass", "key"],
+	connectivity: Connectivity::Offline,
 };
 
 fn generate_password(length: usize, upper: bool, lower: bool, num: bool, sym: bool) -> String {
