@@ -28,3 +28,18 @@ command_arguments = [
     "-o", "style/output.css",
     "--minify"
 ]
+
+[[hooks]]
+stage = "post_build"
+command = "sh"
+command_arguments = [
+    "-c",
+    "cp dist/index.html dist/404.html"
+]
+
+[hooks.windows]
+stage = "post_build"
+command = "cmd"
+command_arguments = [
+    "/c", "copy", "dist\\index.html", "dist\\404.html"
+]

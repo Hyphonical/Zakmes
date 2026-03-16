@@ -61,6 +61,9 @@ jobs:
       - name: 🚧 Build
         run: trunk build --release
 
+      - name: ☢️ Create 404.html for GitHub Pages
+        run: cp dist/index.html dist/404.html
+
       - name: 📤 Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
