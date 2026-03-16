@@ -1,0 +1,11 @@
+{
+  "buildCommand": "cargo install trunk && trunk build --release",
+  "outputDirectory": "dist",
+  "regions": ["iad1"],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
