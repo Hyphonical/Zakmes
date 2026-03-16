@@ -54,9 +54,13 @@ pub fn App() -> impl IntoView {
 						<Route path=path!("/media/image-optimizer") view=crate::tools::media::image_optimizer::ImageOptimizer />
 						<Route path=path!("/media/bg-remover") view=crate::tools::media::bg_remover::BgRemover />
 						<Route path=path!("/media/image-resizer") view=crate::tools::media::image_resizer::ImageResizer />
+						<Route path=path!("/media/exif-viewer") view=crate::tools::media::exif_viewer::ExifViewer />
 
 						// Time
 						<Route path=path!("/time/timestamp") view=crate::tools::time::timestamp_converter::TimestampConverter />
+
+						// Security
+						<Route path=path!("/security/totp-authenticator") view=crate::tools::security::totp_authenticator::TotpAuthenticator />
 
 						// DevOps
 						<Route path=path!("/devops/docker-compose") view=crate::tools::devops::docker_compose::DockerCompose />

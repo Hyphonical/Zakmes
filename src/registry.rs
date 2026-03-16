@@ -6,6 +6,7 @@ pub enum Category {
 	Web,
 	Media,
 	Time,
+	Security,
 	DevOps,
 }
 
@@ -18,6 +19,7 @@ impl Category {
 			Category::Web => "web",
 			Category::Media => "media",
 			Category::Time => "time",
+			Category::Security => "security",
 			Category::DevOps => "devops",
 		}
 	}
@@ -30,6 +32,7 @@ impl Category {
 			Category::Web => "Web",
 			Category::Media => "Media",
 			Category::Time => "Time",
+			Category::Security => "Security",
 			Category::DevOps => "DevOps",
 		}
 	}
@@ -42,6 +45,7 @@ impl Category {
 			Category::Web,
 			Category::Media,
 			Category::Time,
+			Category::Security,
 			Category::DevOps,
 		]
 	}
@@ -54,6 +58,7 @@ impl Category {
 			"web" => Some(Category::Web),
 			"media" => Some(Category::Media),
 			"time" => Some(Category::Time),
+			"security" => Some(Category::Security),
 			"devops" => Some(Category::DevOps),
 			_ => None,
 		}
@@ -106,8 +111,11 @@ pub fn all_tools() -> Vec<&'static ToolMeta> {
 		&crate::tools::media::image_optimizer::META,
 		&crate::tools::media::bg_remover::META,
 		&crate::tools::media::image_resizer::META,
+		&crate::tools::media::exif_viewer::META,
 		// Time
 		&crate::tools::time::timestamp_converter::META,
+		// Security
+		&crate::tools::security::totp_authenticator::META,
 		// DevOps
 		&crate::tools::devops::docker_compose::META,
 		&crate::tools::devops::chmod_calculator::META,
