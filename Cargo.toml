@@ -65,7 +65,7 @@ comrak = { version = "0.51", default-features = false, features = ["syntect"] }
 rxing = { version = "0.8", default-features = false, features = ["wasm_support", "encoding_rs"] }
 
 # Hashing
-digest    = "0.10"
+digest    = "0.11"
 md-5      = "0.10"
 sha1      = "0.10"
 sha2      = "0.10"
