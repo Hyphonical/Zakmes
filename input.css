@@ -938,7 +938,9 @@ textarea:focus-visible {
 }
 
 .tool-card {
-	display: block;
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
 	padding: 16px;
 	border-radius: 6px;
 	border: 1px solid var(--border-default);
@@ -956,6 +958,13 @@ textarea:focus-visible {
 	border-color: var(--border-hover);
 	transform: translateY(-2px);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tool-card-link {
+	flex: 1;
+	min-width: 0;
+	display: block;
+	text-decoration: none;
 }
 
 /* ═══════════════════════════════════════════════════════ */
@@ -990,6 +999,9 @@ textarea:focus-visible {
 /* ═══════════════════════════════════════════════════════ */
 
 .category-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
 	padding: 5px 14px;
 	font-size: 13px;
 	font-weight: 500;
@@ -1137,4 +1149,43 @@ textarea:focus-visible {
 	height: 1px;
 	background: var(--border-default);
 	margin: 0 -12px;
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* FAVORITES                                               */
+/* ═══════════════════════════════════════════════════════ */
+
+.fav-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	padding: 2px;
+	border: none;
+	background: none;
+	cursor: pointer;
+	color: var(--fg-muted);
+	border-radius: 4px;
+	line-height: 1;
+	opacity: 0;
+	transition:
+		opacity 0.1s ease,
+		color 0.1s ease;
+}
+
+.tool-card:hover .fav-btn {
+	opacity: 1;
+}
+
+.fav-btn.starred {
+	opacity: 1;
+	color: var(--attention-fg);
+}
+
+.fav-btn:hover {
+	color: var(--fg-default);
+}
+
+.fav-btn.starred:hover {
+	color: var(--danger-fg);
 }

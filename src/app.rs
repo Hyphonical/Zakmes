@@ -1,7 +1,7 @@
 use crate::components::Toggle;
 use crate::registry::*;
 use crate::settings::{ExportButton, ImportButton};
-use crate::settings::{provide_settings, use_settings};
+use crate::settings::{provide_favorites, provide_settings, use_favorites, use_settings};
 use crate::toast::use_toast;
 use crate::toast::{ToastContainer, provide_toaster};
 use leptos::prelude::*;
@@ -14,6 +14,7 @@ use leptos_router::path;
 pub fn App() -> impl IntoView {
 	provide_toaster();
 	provide_settings();
+	provide_favorites();
 	view! {
 		<Router>
 			<div class="min-h-screen flex flex-col">
@@ -449,8 +450,14 @@ fn CategoryPage() -> impl IntoView {
 fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView {
 	let (query, set_query) = signal(String::new());
 	let (active_cat, set_active_cat) = signal::<Option<Category>>(None);
+	let (show_favorites, set_show_favorites) = signal(false);
 
 	let show_pills = category_filter.is_none();
+
+	let favorites = use_favorites();
+	let (favs_r, favs_w) = favorites.favorites;
+
+	let has_favorites = move || !favs_r.get().is_empty();
 
 	let filtered = move || {
 		let q = query.get().to_lowercase();
@@ -461,9 +468,13 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 		};
 		let mut tools = all_tools();
 
-		if let Some(c) = cat {
+		if show_favorites.get() {
+			let favs = favs_r.get();
+			tools.retain(|t| favs.iter().any(|id| id.as_str() == t.id));
+		} else if let Some(c) = cat {
 			tools.retain(|t| t.category == c);
 		}
+
 		if !q.is_empty() {
 			tools.retain(|t| {
 				t.name.to_lowercase().contains(&q)
@@ -475,9 +486,61 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 	};
 
 	let categories_to_show = move || -> Vec<Category> {
+		if show_favorites.get() {
+			return Category::all().to_vec();
+		}
 		match category_filter.or(active_cat.get()) {
 			Some(cat) => vec![cat],
 			None => Category::all().to_vec(),
+		}
+	};
+
+	// Builds a single tool card. Defined here so it's shared between the
+	// favorites-mode and normal-mode rendering paths without duplication.
+	let render_card = move |(i, tool): (usize, &'static ToolMeta)| {
+		let tool_id = tool.id;
+		let is_fav = Signal::derive(move || favs_r.get().iter().any(|id| id.as_str() == tool_id));
+		let on_star = move |ev: leptos::ev::MouseEvent| {
+			ev.stop_propagation();
+			favs_w.update(|v| {
+				if let Some(pos) = v.iter().position(|id| id.as_str() == tool_id) {
+					v.remove(pos);
+				} else {
+					v.push(tool_id.to_string());
+				}
+			});
+		};
+		view! {
+			<div class="tool-card" style=format!("--i: {i}")>
+				<a href={tool.path()} class="tool-card-link">
+					<div class="flex items-start gap-3">
+						<span class="mt-0.5 shrink-0" style="color: var(--fg-muted);">
+							<Icon icon=tool.icon />
+						</span>
+						<div>
+							<div class="font-semibold text-sm" style="color: var(--accent-fg);">
+								{tool.name}
+							</div>
+							<div class="text-xs mt-1 leading-relaxed" style="color: var(--fg-muted);">
+								{tool.description}
+							</div>
+						</div>
+					</div>
+				</a>
+				<button
+					class=move || if is_fav.get() { "fav-btn starred" } else { "fav-btn" }
+					on:click=on_star
+					title=move || {
+						if is_fav.get() {
+							"Remove from favorites"
+						} else {
+							"Add to favorites"
+						}
+					}
+				>
+					<Icon icon=icondata::LuStar />
+				</button>
+			</div>
 		}
 	};
 
@@ -525,13 +588,35 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 				let all_cats = Category::all();
 				view! {
 					<div class="flex flex-wrap gap-2 mb-6">
+						// Favorites pill — only shown when at least one tool is starred
+						{move || has_favorites().then(|| view! {
+							<button
+								class=move || if show_favorites.get() {
+									"category-pill active"
+								} else {
+									"category-pill"
+								}
+								on:click=move |_| {
+									set_show_favorites.set(true);
+									set_active_cat.set(None);
+								}
+							>
+								<Icon icon=icondata::LuStar />
+								"Favorites"
+							</button>
+						})}
 						<button
-							class=move || if active_cat.get().is_none() {
-								"category-pill active"
-							} else {
-								"category-pill"
+							class=move || {
+								if !show_favorites.get() && active_cat.get().is_none() {
+									"category-pill active"
+								} else {
+									"category-pill"
+								}
 							}
-							on:click=move |_| set_active_cat.set(None)
+							on:click=move |_| {
+								set_show_favorites.set(false);
+								set_active_cat.set(None);
+							}
 						>
 							"All"
 						</button>
@@ -541,12 +626,17 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 								let cat = *cat;
 								view! {
 									<button
-										class=move || if active_cat.get() == Some(cat) {
-											"category-pill active"
-										} else {
-											"category-pill"
+										class=move || {
+											if !show_favorites.get() && active_cat.get() == Some(cat) {
+												"category-pill active"
+											} else {
+												"category-pill"
+											}
 										}
-										on:click=move |_| set_active_cat.set(Some(cat))
+										on:click=move |_| {
+											set_show_favorites.set(false);
+											set_active_cat.set(Some(cat));
+										}
 									>
 										{cat.label()}
 									</button>
@@ -569,6 +659,34 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 							</span>
 							<p class="text-base font-medium">"No tools found"</p>
 							<p class="text-sm mt-1">"Try a different search term or category"</p>
+						</div>
+					}.into_any();
+				}
+
+				// Favorites mode: single flat section, no category grouping.
+				if show_favorites.get() {
+					let count = tools.len();
+					return view! {
+						<div class="mb-8">
+							<div
+								class="flex items-center gap-2 mb-3 pb-2"
+								style="border-bottom: 1px solid var(--border-default);"
+							>
+								<span
+									class="text-base font-semibold"
+									style="color: var(--fg-default);"
+								>
+									"Favorites"
+								</span>
+								<span class="badge">{count.to_string()}</span>
+							</div>
+							<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+								{tools
+									.into_iter()
+									.enumerate()
+									.map(render_card)
+									.collect::<Vec<_>>()}
+							</div>
 						</div>
 					}.into_any();
 				}
@@ -615,38 +733,7 @@ fn Catalog(#[prop(optional)] category_filter: Option<Category>) -> impl IntoView
 											{cat_tools
 												.into_iter()
 												.enumerate()
-												.map(|(i, tool)| {
-													view! {
-														<a
-															href={tool.path()}
-															class="tool-card"
-															style=format!("--i: {i}")
-														>
-															<div class="flex items-start gap-3">
-																<span
-																	class="mt-0.5"
-																	style="color: var(--fg-muted);"
-																>
-																	<Icon icon=tool.icon />
-																</span>
-																<div>
-																	<div
-																		class="font-semibold text-sm"
-																		style="color: var(--accent-fg);"
-																	>
-																		{tool.name}
-																	</div>
-																	<div
-																		class="text-xs mt-1 leading-relaxed"
-																		style="color: var(--fg-muted);"
-																	>
-																		{tool.description}
-																	</div>
-																</div>
-															</div>
-														</a>
-													}
-												})
+												.map(render_card)
 												.collect::<Vec<_>>()}
 										</div>
 									</div>

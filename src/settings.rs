@@ -56,6 +56,34 @@ pub fn use_settings() -> AppSettings {
 	expect_context::<AppSettings>()
 }
 
+// ── Favorites context ──────────────────────────────────
+
+#[derive(Clone, Copy)]
+pub struct FavoritesContext {
+	pub favorites: (ReadSignal<Vec<String>>, WriteSignal<Vec<String>>),
+}
+
+pub fn provide_favorites() {
+	let initial: Vec<String> = read_local("favorites")
+		.and_then(|v| serde_json::from_str(&v).ok())
+		.unwrap_or_default();
+
+	let (favs_r, favs_w) = signal(initial);
+
+	Effect::new(move |_| {
+		let serialized = serde_json::to_string(&favs_r.get()).unwrap_or_default();
+		write_local("favorites", &serialized);
+	});
+
+	provide_context(FavoritesContext {
+		favorites: (favs_r, favs_w),
+	});
+}
+
+pub fn use_favorites() -> FavoritesContext {
+	expect_context::<FavoritesContext>()
+}
+
 // ── Export / Import ────────────────────────────────────
 
 fn export_all_data() -> Option<String> {

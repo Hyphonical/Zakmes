@@ -1,16 +1,19 @@
 use digest::Digest;
 use leptos::prelude::*;
+use leptos_icons::Icon;
+use std::sync::Arc;
 
-use crate::components::{InputPanel, ToolLayout, ValueRow};
+use crate::components::{FileDropZone, InputPanel, SegmentedControl, ToolLayout, ValueRow};
 use crate::hooks::use_tool_state;
 use crate::registry::{Category, Connectivity, ToolMeta};
+use crate::util::format_bytes;
 
 // ── Metadata ───────────────────────────────────────────
 
 pub static META: ToolMeta = ToolMeta {
 	id: "hash",
 	name: "Hash Generator",
-	description: "Generate and compare cryptographic hashes",
+	description: "Generate cryptographic hashes and checksums from text or files",
 	icon: icondata::OcShieldLockSm,
 	category: Category::Data,
 	keywords: &[
@@ -215,16 +218,83 @@ const ALGORITHMS: &[HashAlgo] = &[
 
 #[component]
 pub fn HashGenerator() -> impl IntoView {
+	let (mode, set_mode) = use_tool_state("hash_mode", "text".to_string());
 	let (input, set_input) = use_tool_state("hash_input", String::new());
+	let (file_data, set_file_data) = signal::<Option<(String, Arc<Vec<u8>>)>>(None);
+
+	// Unified byte source: text bytes in text mode, file bytes in file mode.
+	let hash_bytes: Signal<Arc<Vec<u8>>> = Signal::derive(move || {
+		if mode.get() == "file" {
+			file_data
+				.get()
+				.map(|(_, b)| b)
+				.unwrap_or_else(|| Arc::new(vec![]))
+		} else {
+			Arc::new(input.get().into_bytes())
+		}
+	});
 
 	view! {
 		<ToolLayout meta=&META>
-			<InputPanel
-				label="Input"
-				placeholder="Type or paste text to hash..."
-				value=input
-				set_value=set_input
+			<SegmentedControl
+				options=vec![("text", "Text"), ("file", "File")]
+				value=mode
+				set_value=set_mode
 			/>
+			<div class="mt-3">
+				{move || {
+					if mode.get() == "file" {
+						view! {
+							<div>
+								{move || match file_data.get() {
+									None => view! {
+										<FileDropZone
+											on_file=Callback::new(move |(name, bytes)| {
+												set_file_data.set(Some((name, Arc::new(bytes))));
+											})
+										/>
+									}.into_any(),
+									Some((name, bytes)) => view! {
+										<div
+											class="flex items-center gap-3 px-3 py-2 rounded-md"
+											style="background: var(--page-bg-subtle); border: 1px solid var(--border-default);"
+										>
+											<span style="color: var(--fg-muted);">
+												<Icon icon=icondata::LuFile />
+											</span>
+											<span
+												class="text-sm font-medium flex-1 truncate"
+												style="color: var(--fg-default);"
+											>
+												{name}
+											</span>
+											<span class="text-xs font-mono shrink-0" style="color: var(--fg-muted);">
+												{format_bytes(bytes.len())}
+											</span>
+											<button
+												class="btn-base btn-invisible btn-sm shrink-0"
+												title="Clear file"
+												on:click=move |_| set_file_data.set(None)
+											>
+												<Icon icon=icondata::OcXSm />
+											</button>
+										</div>
+									}.into_any(),
+								}}
+							</div>
+						}.into_any()
+					} else {
+						view! {
+							<InputPanel
+								label="Input"
+								placeholder="Type or paste text to hash..."
+								value=input
+								set_value=set_input
+							/>
+						}.into_any()
+					}
+				}}
+			</div>
 			<div class="panel mt-4">
 				<div class="panel-header">
 					<span>"Hashes"</span>
@@ -240,11 +310,11 @@ pub fn HashGenerator() -> impl IntoView {
 							let is_first_in_group = i == 0 || ALGORITHMS[i - 1].group != algo.group;
 							let compute = algo.compute;
 							let value = Signal::derive(move || {
-								let text = input.get();
-								if text.is_empty() {
+								let bytes = hash_bytes.get();
+								if bytes.is_empty() {
 									String::new()
 								} else {
-									compute(text.as_bytes())
+									compute(bytes.as_slice())
 								}
 							});
 
