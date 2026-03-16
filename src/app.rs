@@ -1,5 +1,6 @@
 use crate::components::Toggle;
 use crate::registry::*;
+use crate::settings::{ExportButton, ImportButton};
 use crate::settings::{provide_settings, use_settings};
 use crate::toast::use_toast;
 use crate::toast::{ToastContainer, provide_toaster};
@@ -217,84 +218,93 @@ fn Nav() -> impl IntoView {
 						<Icon icon=icondata::OcGearSm />
 					</button>
 					{move || {
-						settings_open.get().then(|| {
-							let settings = use_settings();
-							let toast = use_toast();
-							let (font_r, font_w) = settings.code_font_size;
-							let (auto_r, auto_w) = settings.auto_copy;
-							let (wrap_r, wrap_w) = settings.wrap_lines;
+						if !settings_open.get() {
+							return view! { <span /> }.into_any();
+						}
 
-							view! {
-								<div
-									class="fixed inset-0"
-									style="z-index: 99;"
-									on:mousedown=move |_| set_settings_open.set(false)
-								/>
-								<div class="settings-menu" style="z-index: 100;">
-									// ── Font size ──
-									<div>
-										<div class="text-xs font-medium mb-2" style="color: var(--fg-muted);">
-											"Code font size"
-										</div>
-										<div class="flex gap-1">
-											{[12u32, 13, 14, 16].into_iter().map(|size| {
-												view! {
-													<button
-														class=move || if font_r.get() == size {
-															"btn-base btn-sm btn-primary"
-														} else {
-															"btn-base btn-sm btn-default"
-														}
-														on:click=move |_| font_w.set(size)
-													>
-														{size.to_string()}
-													</button>
-												}
-											}).collect::<Vec<_>>()}
-										</div>
+						let settings = use_settings();
+						let toast = use_toast();
+						let (font_r, font_w) = settings.code_font_size;
+						let (auto_r, auto_w) = settings.auto_copy;
+						let (wrap_r, wrap_w) = settings.wrap_lines;
+
+						view! {
+							<div
+								class="fixed inset-0"
+								style="z-index: 99;"
+								on:mousedown=move |_| set_settings_open.set(false)
+							/>
+							<div class="settings-menu" style="z-index: 100;">
+								// ── Font size ──
+								<div>
+									<div class="text-xs font-medium mb-2" style="color: var(--fg-muted);">
+										"Code font size"
 									</div>
-
-									<div class="settings-divider" />
-
-									// ── Toggles ──
-									<div class="settings-row">
-										<span>"Auto-copy on generate"</span>
-										<Toggle
-											checked=Signal::derive(move || auto_r.get())
-											set_checked=auto_w
-										/>
+									<div class="flex gap-1">
+										{[12u32, 13, 14, 16].into_iter().map(|size| {
+											view! {
+												<button
+													class=move || if font_r.get() == size {
+														"btn-base btn-sm btn-primary"
+													} else {
+														"btn-base btn-sm btn-default"
+													}
+													on:click=move |_| font_w.set(size)
+												>
+													{size.to_string()}
+												</button>
+											}
+										}).collect::<Vec<_>>()}
 									</div>
-									<div class="settings-row">
-										<span>"Wrap long lines"</span>
-										<Toggle
-											checked=Signal::derive(move || wrap_r.get())
-											set_checked=wrap_w
-										/>
-									</div>
+								</div>
 
-									<div class="settings-divider" />
+								<div class="settings-divider" />
 
-									// ── Clear data ──
-									<button
-										class="btn-base btn-sm w-full"
-										style="color: var(--danger-fg); border-color: var(--danger-fg);"
-										on:click=move |_| {
-											if let Some(s) = web_sys::window()
-												.and_then(|w| w.local_storage().ok().flatten())
-											{
-												let _ = s.clear();
-												toast.info("All data cleared — reloading");
-												if let Some(w) = web_sys::window() {
-													let _ = w.location().reload();
-												}
+								// ── Toggles ──
+								<div class="settings-row">
+									<span>"Auto-copy on generate"</span>
+									<Toggle
+										checked=Signal::derive(move || auto_r.get())
+										set_checked=auto_w
+									/>
+								</div>
+								<div class="settings-row">
+									<span>"Wrap long lines"</span>
+									<Toggle
+										checked=Signal::derive(move || wrap_r.get())
+										set_checked=wrap_w
+									/>
+								</div>
+
+								<div class="settings-divider" />
+
+								// ── Export / Import ──
+								<div class="flex gap-2">
+									<ExportButton />
+									<ImportButton />
+								</div>
+
+								// ── Clear data ──
+								<button
+									class="btn-base btn-sm w-full"
+									style="color: var(--danger-fg); border-color: var(--danger-fg);"
+									on:click=move |_| {
+										if let Some(s) = web_sys::window()
+											.and_then(|w| w.local_storage().ok().flatten())
+										{
+											let _ = s.clear();
+											toast.info("All data cleared — reloading");
+											if let Some(w) = web_sys::window() {
+												let _ = w.location().reload();
 											}
 										}
-									>
-										"Clear all data"
-									</button>
-								</div>
-							}
-						})
+									}
+								>
+									"Clear all data"
+								</button>
+							</div>
+						}
+						.into_any()
 					}}
 				</div>
 
