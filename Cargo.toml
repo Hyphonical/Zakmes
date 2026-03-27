@@ -56,7 +56,7 @@ base64  = "0.22"
 similar = "2"
 lipsum  = "0.9"
 urlencoding = "2"
-uuid = { version = "1.22.0", features = ["v4", "v7", "js"] }
+uuid = { version = "1.23.0", features = ["v4", "v7", "js"] }
 regex = "1.12"
 html-escape = "0.2"
 comrak = { version = "0.51", default-features = false, features = ["syntect"] }
